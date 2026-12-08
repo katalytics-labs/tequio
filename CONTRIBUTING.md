@@ -5,7 +5,7 @@ Tequio is experimental. Keep changes bounded, explain the intended behavior and 
 ## Source layout
 
 - src/tequio/: standard-library runtime, installation, lifecycle, orientation, optional Git isolation, evidence reporting and specialist factory.
-- skills/: sixteen workflow skills (including optional briefing preparation and routing control); roles/: four generic agent briefing contracts.
+- skills/: seventeen workflow skills (including optional briefing preparation and routing control); roles/: four generic agent briefing contracts.
 - templates/ and profiles/generic.md: reusable project-neutral inputs.
 - tests/: deterministic contract/failure tests; examples/: quickstart, bounded existing-project correction and integrated-build replay.
 - docs/: current architecture and operation references.
