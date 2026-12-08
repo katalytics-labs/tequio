@@ -52,7 +52,7 @@ def inputs(workspace, task, trail=()):
     for relative in sources:
         p = inside(workspace.path, relative)
         phase.append((relative, p.stat().st_mode & 0o777 if p.exists() else None, tree_hash(p, reject_symlinks=True) if p.is_dir() else digest(p.read_bytes()) if p.is_file() else 'absent'))
-    with contextlib.closing(sqlite3.connect('file:' + str(workspace.path / 'state.sqlite3') + '?mode=ro', uri=True)) as con:
+    with contextlib.closing(sqlite3.connect((workspace.path / 'state.sqlite3').as_uri() + '?mode=ro', uri=True)) as con:
         config = con.execute("SELECT value FROM meta WHERE key='config'").fetchone()[0]
     definition = {k: v for k, v in task.items() if k not in RUNTIME_FIELDS}
     from .revision import salt
@@ -70,7 +70,7 @@ def snapshot(workspace, task, trail=()):
             return digest(json.dumps([base, workspace.resource_hash(task['candidate_paths'])]).encode())
         return base
     require(task['id'] not in trail, 'Dependency cycle in freshness')
-    with contextlib.closing(sqlite3.connect('file:' + str(workspace.path / 'state.sqlite3') + '?mode=ro', uri=True)) as con:
+    with contextlib.closing(sqlite3.connect((workspace.path / 'state.sqlite3').as_uri() + '?mode=ro', uri=True)) as con:
         deps = []
         for tid in workspace.effective_dependencies(task):
             row = con.execute('SELECT body,status FROM tasks WHERE id=?', (tid,)).fetchone()

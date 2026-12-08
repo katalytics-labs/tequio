@@ -14,8 +14,9 @@ def orient(phases,tasks,integration=None):
                     or (t.get('verification',{}).get('attempt') or {}).get('state') in ('preparing','launching','running','stopped','unknown')),None)
     if operation:
         return result('reconcile-active-work','resume','Inspect and reconnect to actual check handles before continuing; do not duplicate verification, recover or kill from an observation.',operation['id'])
-    if any(t['lease_expired'] for t in active) or (active and any(v!='current' for v in phases.values())):
-        return result('reconcile-active-work','resume','Inspect actual agent/process handles and changed inputs before replanning or recovery; claims are not proof of live work.',active[0]['id'])
+    expired=next((t for t in active if t['lease_expired']),None)
+    if expired or (active and any(v!='current' for v in phases.values())):
+        return result('reconcile-active-work','resume','Inspect actual agent/process handles and changed inputs before replanning or recovery; claims are not proof of live work.',(expired or active[0])['id'])
     migration=next((t for t in outstanding if t.get('security',{}).get('state')=='migration-required'),None)
     if migration:return result('task-contract-migration','replan','Security contract migration-required: inspect live work, release active ownership, then replan with explicit assessment and candidate scope.',migration['id'])
     legacy=next((t for t in active if not t.get('documentation_policy_valid',True)),None)

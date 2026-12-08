@@ -61,6 +61,44 @@ def render_payload(payload, prefix):
     result['bin/tequio'] = b'#!/usr/bin/env python3\nimport sys\nfrom pathlib import Path\nsys.path.insert(0,str(Path(__file__).resolve().parents[1]/".tequio/runtime"))\nfrom tequio.cli import main\nraise SystemExit(main())\n'
     return result
 
+def _ignore_bytes(raw, exclusions):
+    """Splice only a complete owned span; surrounding bytes are opaque owner data."""
+    start, end = MARK_START.encode('ascii'), MARK_END.encode('ascii')
+    lines = []
+    offset = 0
+    # Only LF and CRLF frame physical lines; a remaining CR is literal content.
+    parts = raw.split(b'\n')
+    for index, part in enumerate(parts):
+        ending = b'\n' if index < len(parts) - 1 else b''
+        if not part and not ending:
+            continue
+        if ending and part.endswith(b'\r'):
+            part, ending = part[:-1], b'\r\n'
+        following = offset + len(part) + len(ending)
+        lines.append((offset, following, part, ending))
+        offset = following
+    starts = [i for i, line in enumerate(lines) if line[2] == start]
+    ends = [i for i, line in enumerate(lines) if line[2] == end]
+    require(raw.count(start) == len(starts) and raw.count(end) == len(ends)
+            and len(starts) == len(ends) <= 1, 'Malformed Tequio ignore block')
+    previous = []
+    if starts:
+        first, last = starts[0], ends[0]
+        require(first < last, 'Malformed Tequio ignore block')
+        prefix, suffix = raw[:lines[first][0]], raw[lines[last][1]:]
+        ending, final_ending = lines[first][3], lines[last][3]
+        previous = [line[2] for line in lines[first + 1:last] if line[2].startswith(b'/')]
+    else:
+        prefix = raw + (b'\n' if raw and not raw.endswith(b'\n') else b'')
+        suffix, ending, final_ending = b'', b'\n', b'\n'
+    paths = sorted(set(previous + [path.encode('utf-8') for path in exclusions]))
+    # With LF framing, use CRLF after literal trailing CR so parsing it again
+    # removes only the terminator's CR, retaining the exclusion's original bytes.
+    body = b''.join(path + (b'\r\n' if ending == b'\n' and path.endswith(b'\r') else ending)
+                    for path in paths)
+    return prefix + start + ending + body + end + final_ending + suffix
+
+
 def install(source, project, prefix=''):
     require(not prefix or (prefix.endswith('-') and prefix.replace('-', '').isalnum()), 'Prefix must be empty or a safe name ending in -')
     root = Path(project).resolve()
@@ -86,17 +124,10 @@ def install(source, project, prefix=''):
             if parent == root: break
             require(not parent.exists() or parent.is_dir(), 'Destination parent is not a directory: ' + str(parent))
     ignore = inside(root, '.gitignore')
-    ignore_text = ignore.read_text() if ignore.exists() else ''
-    require(ignore_text.count(MARK_START) == ignore_text.count(MARK_END) <= 1, 'Malformed Tequio ignore block')
-    # Keep old exclusions on upgrades so retained private workspace/skill remnants cannot become public by accident.
+    ignore_raw = ignore.read_bytes() if ignore.exists() else b''
+    # Keep old exclusions on upgrades; preserve the owner's byte ranges and rule order.
     exclusions = ['/.tequio/'] + ['/' + '/'.join(Path(p).parts[:3]) + '/' for p in new if p.startswith('.agents/skills/')] + (['/bin/tequio'] if 'bin/tequio' in new else [])
-    old_block = ''
-    if MARK_START in ignore_text:
-        before, tail = ignore_text.split(MARK_START, 1)
-        old_block, after = tail.split(MARK_END, 1)
-        ignore_text = before.rstrip() + '\n' + after.lstrip('\n')
-    exclusions += [x for x in old_block.splitlines() if x.startswith('/')]
-    block = MARK_START + '\n' + '\n'.join(sorted(set(exclusions))) + '\n' + MARK_END + '\n'
+    ignore_bytes = _ignore_bytes(ignore_raw, exclusions)
     # Copy snapshots; existing unrelated project guidance/config stays untouched.
     for rel, data in new.items():
         p = inside(root, rel)
@@ -113,7 +144,7 @@ def install(source, project, prefix=''):
             parent=parent.parent
     if 'bin/tequio' in new:
         (root / 'bin/tequio').chmod(0o755)
-    ignore.write_text(ignore_text.rstrip() + '\n\n' + block)
+    ignore.write_bytes(ignore_bytes)
     manifest = {'mode': 'source-checkout' if self_source else 'snapshot', 'version': __version__, 'prefix': prefix, 'files': {k: digest(v) for k, v in new.items()}, 'modes': {k: (0o755 if k == 'bin/tequio' else 0o644) for k in new}, 'private_state': '.tequio/workspaces', 'note': 'Ignore is not removal of tracked files/history. No host hooks or native agents registered.'}
     write(manifest_path, manifest)
     return {'installed': str(root), 'mode': manifest['mode'], 'files': len(new), 'prefix': prefix, 'next': 'Start a fresh agent session in this project to discover project-local skills. No global settings changed.'}

@@ -1,8 +1,8 @@
 # Validation and limits
 
-## Current 0.19.0 qualification
+## Current 0.19.1 qualification
 
-Version 0.19.0 has 401 passing framework tests on macOS with CPython 3.14.5. The older multi-version results below are historical qualification, not a new test claim for this release. Three deterministic example runners and standalone snapshot installation are also exercised. Run from the source folder:
+Version 0.19.1 has 416 passing framework tests on macOS with CPython 3.14.5. The older multi-version results below are historical qualification, not a new test claim for this release. Three deterministic example runners and standalone snapshot installation are also exercised. Run from the source folder:
 
 ```sh
 python3 tools/build_bundle.py

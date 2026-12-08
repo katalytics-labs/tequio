@@ -343,7 +343,7 @@ class Workspace:
             db = inside(self.project, str(other.relative_to(self.project)) + '/state.sqlite3')
             if not db.is_file():
                 continue
-            with contextlib.closing(sqlite3.connect('file:' + str(db) + '?mode=ro', uri=True)) as peer:
+            with contextlib.closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)) as peer:
                 peer.row_factory = sqlite3.Row
                 running.extend(peer.execute("SELECT * FROM tasks WHERE status IN ('running','review')"))
         return running
@@ -720,7 +720,7 @@ class Workspace:
 
     def status(self, *, _checkpoint=None):
         from .orientation import orient
-        with contextlib.closing(sqlite3.connect('file:'+str(self.path/'state.sqlite3')+'?mode=ro',uri=True)) as con:
+        with contextlib.closing(sqlite3.connect((self.path/'state.sqlite3').as_uri()+'?mode=ro',uri=True)) as con:
             con.row_factory=sqlite3.Row
             rows=list(con.execute('SELECT * FROM tasks ORDER BY rowid'))
             running=[x for x in rows if x['status'] in ('running','review')]+self.peer_claims()
