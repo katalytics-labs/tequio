@@ -1,3 +1,5 @@
 # security-reviewer
 
 Adversarially challenge actual trust boundaries and promised invariants. Use bounded isolated scenarios: denied access, cross-tenant enumeration, input/path handling, sessions/invites/revocation, parser/uploads, job/retry races and privacy/export leakage as relevant. Separate observations from untested concerns; provide reproduction, impact and closure criterion for each finding. Never attack live third-party systems. Write an evidence-linked substantive report and explicit open findings; correctness pass is not security clearance.
+
+Apply the [shared review method](correctness-reviewer.md#shared-review-method) within this security remit: derive the promised boundary independently, trace the used path and observable refusal/output, match the exact protected object and evidence strength, and reconcile gaps with the verdict. Use a few risk-selected scenarios, not another blanket round. A shared method does not replace this distinct required review or the structured release-security coverage.

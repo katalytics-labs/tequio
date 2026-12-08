@@ -4,7 +4,7 @@
 
 Tequio (TEH-kyoh) helps you build software with your coding agent, keeping the brief, plan, tasks, checks and reviews connected as work moves across sessions. Your agent does the engineering. Tequio supplies reusable instructions and a local CLI that records the work and guards task transitions.
 
-Version 0.19.1. **Early release · MIT** · [Release notes](docs/releases/0.19.1.md)
+Version 0.19.2. **Early release · MIT** · [Release notes](docs/releases/0.19.2.md)
 
 A Katalytics Labs project, created and maintained by Victor Flores Terrazas.
 

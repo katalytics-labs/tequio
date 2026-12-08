@@ -11,7 +11,7 @@ Use `python3 bin/tequio --project <absolute-project> --workspace <name> ...`. Se
 
 ## Procedure
 
-Read `.tequio/roles/security-reviewer.md`. Derive attack/failure surfaces from requirements and actual code: trust boundaries, authorization, state transitions, input parsing, retries/concurrency, private outputs and release paths. Try to refute the guarantees, including denied/off-happy-path cases; passing correctness tests is not security proof.
+Read `.tequio/roles/security-reviewer.md` and the shared review method it links. Derive attack/failure surfaces from requirements and actual code: trust boundaries, authorization, state transitions, input parsing, retries/concurrency, private outputs and release paths. Trace the used path and exact protected target; match observations to the claimed effect, including refusal output before writes. Try to refute the guarantees with a few risk-selected cases; passing correctness tests is not security proof. Distinguish demonstrated violations from missing proof and keep the verdict within the inspected scope.
 
 Scope the work to the assigned change/milestone and authorize only isolated fixture operations. Write evidence-based workspace reviews/ findings with reproduction, severity/impact, tested surfaces, coverage gaps and correction criteria. Return actual delivered evidence; do not count a failed agent as zero findings. Security-sensitive tasks require their own security report/receipt. Bound correction rounds to concrete findings; if unresolved, leave the task open with a precise blocker rather than claim convergence. At milestone boundaries review the integrated union, not only the latest shard.
 
