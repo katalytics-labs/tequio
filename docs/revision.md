@@ -59,3 +59,7 @@ Mutations run only at the original controller; linked-lane mutation refuses and 
 ## Stale completed prerequisite recovery
 
 See [supported successor recovery](prerequisite-recovery.md). Add reviewed fresh successors through normal import/lifecycle, then explicitly rebind unfinished consumers; completed bodies/results remain historical. Revision context still hashes historical sources/state but excludes completed specialist bindings from live resolution. Current new/unfinished tasks retain qualification checks. Snapshot-only drift does not waive fresh acceptance, and exact historical changed paths cannot be reconstructed from aggregate hashes alone.
+
+## Acceptance evidence policy
+
+Revision preparation validates a supplied `acceptance_evidence` contract just like ordinary batch authoring and reports enhanced/legacy proposal counts. A mapped replacement of an enhanced task cannot omit its policy. Changes to acceptance, permitted evidence or required observations require reviewed new definitions; they cannot be waivers in a completion report. A frozen write boundary limits repairs, not findings: retain a failed/unverified acceptance decision and revise the affected unfinished task, or create a fresh successor and explicitly rebind unfinished consumers when the earlier task is complete. Preserve original definitions, observations and completion history. Broad replan has no machine-readable replacement map; reviewers must guard against acceptance narrowing. See [acceptance evidence](acceptance-evidence.md).

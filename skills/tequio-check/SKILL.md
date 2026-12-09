@@ -35,3 +35,7 @@ For an experiment, inspect whether positive/adverse observations are complete en
 ## Optional model-delegation policy
 
 Use deterministic scripts for computations and declared checks; an extra model is not needed merely to run them. Optional workspace routing does not change mandatory commands, current evidence/docs or independent-review gates. Read `.tequio/skills/tequio-routing/SKILL.md` when delegation policy is relevant. Configuration/records are not actual model authentication or runtime diversity enforcement; do not call unknown/request-only identity verified or a synthetic gate test proof of model behavior.
+
+## Explicit acceptance evidence
+
+Inspect whether required assertions actually executed and can distinguish absent behavior: selection, activation, failure propagation and the real consumer matter. Command-level executed/skipped counts do not count internal assertions. Use a bounded adverse control only when it resolves material uncertainty. Match observations to each enhanced clause's reviewed permitted forms; a substitute at a weaker boundary stays missing proof. Compare relevant rendered states when presentation is promised. Frozen ownership does not authorize recording a functional failure as polish; retain the counterexample and use Redirect before accepting a changed promise. See the installed task contract and shared reviewer method.

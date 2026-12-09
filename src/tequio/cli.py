@@ -66,7 +66,7 @@ def parser():
         if cmd == 'complete': x.add_argument('--summary', required=True)
         if cmd == 'release': x.add_argument('--reason', required=True); x.add_argument('--blocked', action='store_true')
         if cmd == 'review':
-            x.add_argument('--actor', required=True); x.add_argument('--kind', choices=['correctness', 'security'], required=True); x.add_argument('--report', required=True); x.add_argument('--finding', action='append', default=[])
+            x.add_argument('--actor', required=True); x.add_argument('--kind', choices=['correctness', 'security'], required=True); x.add_argument('--report', required=True); x.add_argument('--finding', action='append', default=None)
     x = s.add_parser('recover'); x.add_argument('task'); x.add_argument('--reason', required=True); x.add_argument('--stopped-check', action='store_true', help='Acknowledge inspected unknown launch is stopped; never overrides observed live lock/group')
     x = s.add_parser('verification-status', help='Read-only local verification observations'); x.add_argument('task')
     x = s.add_parser('replan'); x.add_argument('--reason', required=True)

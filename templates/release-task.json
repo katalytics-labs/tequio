@@ -64,6 +64,14 @@
       "version": 1,
       "mode": "bounded-v1",
       "max_bytes": 1048576
+    },
+    "acceptance_evidence": {
+      "version": 1,
+      "permits": [
+        [
+          "executed"
+        ]
+      ]
     }
   }
 ]

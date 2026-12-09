@@ -1,8 +1,8 @@
 # Validation and limits
 
-## Current 0.19.2 qualification
+## Current 0.20.0 qualification
 
-Version 0.19.2 has 416 passing framework tests on macOS with CPython 3.14.5. The older multi-version results below are historical qualification, not a new test claim for this release. Three deterministic example runners and standalone snapshot installation are also exercised. Run from the source folder:
+Version 0.20.0 has 439 passing framework tests on macOS with CPython 3.14.5. The older multi-version results below are historical qualification, not a new test claim for this release. Three deterministic example runners and standalone snapshot installation are also exercised. Run from the source folder:
 
 ```sh
 python3 tools/build_bundle.py
@@ -12,7 +12,7 @@ python3 examples/existing-project/run_demo.py
 python3 examples/integrated-build/run_demo.py
 ```
 
-The current bundle records 69 runtime/skill/role/template/profile/licence payload paths. It contains seventeen workflow skills (including optional briefing preparation and routing control), four generic role profiles and a specialist factory; no prebuilt project/stack specialists ship. Test counts include inherited lifecycle cases exercised again under scoped policy, not wholly independent product scenarios.
+The current bundle records 72 runtime/skill/role/template/profile/licence payload paths. It contains seventeen workflow skills (including optional briefing preparation and routing control), four generic role profiles and a specialist factory; no prebuilt project/stack specialists ship. Test counts include inherited lifecycle cases exercised again under scoped policy, not wholly independent product scenarios.
 
 Coverage includes installation/upgrade/removal, current installer version metadata and MIT retention, source bundle integrity/collisions, dependency/resource/concurrent claims, global fallback and opt-in scoped freshness, recursive prerequisites, nested-symlink/reserved-path refusal, real command checks, docs/review gates, read-only proof with malformed/tampered/stale/history cases, guarded local verification/recovery/acceptance and ownership-independent heartbeat, checkpoint policy/scope/progress and damaged-state diagnostics, optional Git/non-Git paths, dirty/collision/partial-failure preservation, lane controller routing and actual branch/root/common-dir/index/worktree/operation health, orientation and project-owned specialist qualification/discovery.
 
@@ -143,3 +143,11 @@ The Tasks, Build and Check skills share one [testing reference](../skills/tequio
 ## Explain artifact qualification
 
 `tests/test_explain_artifacts.py` checks complete default/prefixed distribution, update/uninstall preservation of owner lessons, self-contained structure and the actual shipped finite routing model with an available Node runner. A missing runner fails required model evidence rather than silently skipping it. `tests/explain_artifact_probe.py --manifest <private-manifest>` checks bounded evidence paths/hashes and explicit observations/gaps, not the truth of observations. Qualification uses a generated synthetic project lesson and a different backend storyboard. Observed browser checks cover guided scenarios, overload/failure accounting, pause/replay, keyboard access, reduced motion, a 390px viewport, scriptless worked states, print reasoning and inert hostile excerpts; a native offline file-open check observes hidden-tab pausing. The integrated scene uses the same finite model as free controls. Actual independent teaching/correctness and security inspection, current required checks and documented gaps remain acceptance gates; passing model or structural tests cannot certify pedagogy, mastery or host compliance. Synthetic vault-style delivery/browser checks do not establish actual Obsidian desktop/mobile execution. See [Explain artifacts](explain-artifacts.md).
+
+## Acceptance evidence qualification
+
+The current source test inventory contains 439 framework cases and the source bundle contains 72 payload paths. Final qualification runs the full inventory and all three deterministic examples.
+
+The prospective acceptance contract adds adverse and positive lifecycle coverage for clause decisions, authoritative findings, concrete check witnesses, declared static evidence and private observation integrity. Combined-outcome fixtures distinguish passing component checks from the separate combined promise and exercise transitive private-evidence drift. Disposable default and prefixed installations carry the new runtime/templates without refreshing real project installations.
+
+The CLI validates declared forms, current bindings and evidence bytes. It cannot determine whether an assertion actually proves the promise, authenticate observation provenance or prevent an older runtime from ignoring new fields. A skipped or unconditional output marker may still match literally; the reviewer must inspect the assertion and actual consumer. The bounded synthetic reviewer exercise is supporting instruction feedback, not a population-level detection, cost or model-quality benchmark. Existing examples retain their synthetic actor and semantic limits.

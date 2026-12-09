@@ -32,5 +32,11 @@
       ]
     }
   },
-  "gaps": []
+  "gaps": [],
+  "version": 1,
+  "task": "TASK",
+  "checks_hash": "CURRENT_CHECKS_RECEIPT_HASH",
+  "docs_hash": "CURRENT_DOCUMENTATION_RECEIPT_HASH",
+  "summary": "Describe the independently inspected candidate, actual evidence and the limits of this bounded review.",
+  "findings": []
 }

@@ -92,7 +92,8 @@ class TaskReview:
                           'tasks': tasks, 'reviews': {}}
                 con.execute('INSERT INTO meta VALUES (?,?)', (key, json.dumps(record)))
                 self.w.event(con, 'task-batch-prepared', record)
-        return {'batch': batch, 'author': author, 'tasks': record['task_ids'], 'readiness': readiness_summary(tasks),
+        from .acceptance import counts
+        return {'batch': batch, 'author': author, 'tasks': record['task_ids'], 'readiness': readiness_summary(tasks), 'acceptance': counts(tasks),
                 'next': 'Obtain distinct correctness and redteam reviews, then import the unchanged task file.'}
 
     def _record(self, con, batch):
@@ -159,6 +160,8 @@ class TaskReview:
         with self.w.transaction() as con:
             try:
                 batch = self.require_import(con, tasks)
-                return {'state': 'reviewed', 'batch': batch}
+                from .acceptance import counts
+                return {'state': 'reviewed', 'batch': batch, 'acceptance': counts(tasks)}
             except Error as exc:
-                return {'state': 'review-required', 'reason': str(exc)}
+                from .acceptance import counts
+                return {'state': 'review-required', 'reason': str(exc), 'acceptance': counts(tasks)}

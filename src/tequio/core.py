@@ -187,6 +187,8 @@ class Workspace:
     def validate_task(self, task):
         require(isinstance(task, dict), 'Task must be an object')
         name(task.get('id'))
+        from .acceptance import validate as validate_acceptance
+        validate_acceptance(task)
         from .reporting import capture_policy
         capture_policy(task)
         from .freshness import validate
@@ -264,8 +266,9 @@ class Workspace:
         a, b = Path(a), Path(b)
         return a == b or a.is_relative_to(b) or b.is_relative_to(a)
 
-    def dependency_issue(self, con, task, trail=()):
+    def dependency_issue(self, con, task, trail=(), _acceptance_cache=None):
         """First causal stale prerequisite, without guessing old component hashes."""
+        if _acceptance_cache is None: _acceptance_cache = {}
         if task['id'] in trail:
             return 'dependency ' + task['id'] + ' cycle in evidence'
         for tid in self.effective_dependencies(task, con):
@@ -274,13 +277,16 @@ class Workspace:
                 return 'dependency ' + tid + ' is incomplete or missing'
             try:
                 body = json.loads(row['body'])
-                issue = self.dependency_issue(con, body, trail + (task['id'],))
+                issue = self.dependency_issue(con, body, trail + (task['id'],), _acceptance_cache)
                 if issue:
                     return issue
                 if self.expected_inputs(body, con) != self.task_inputs(body):
                     return 'dependency ' + tid + ' task inputs changed'
                 if body.get('result_hash') != self.resource_hash(body['writes']):
                     return 'dependency ' + tid + ' owned outputs changed'
+                from .acceptance import enabled, check
+                if enabled(body):
+                    check(self, body, row, historical=True, close=True, cache=_acceptance_cache)
                 from .freshness import scoped
                 if scoped(body) and body.get('result_snapshot') != self.task_snapshot(body):
                     return ('dependency ' + tid + ' scoped context snapshot changed '
@@ -543,7 +549,14 @@ class Workspace:
         from .reporting import capture_policy, validate_check_receipt
         policy=capture_policy(task)
         # Preserve the legacy call shape for existing integrations/mocks.
-        receipt=self.receipt(ref,max_bytes=8*policy['max_bytes']+1048576) if policy else self.receipt(ref)
+        from .acceptance import enabled, RECEIPT_LIMIT
+        if enabled(task):
+            from .acceptance import read, decode
+            raw, sha, _ = read(self.path, ref['path'], 8*policy['max_bytes']+1048576 if policy else RECEIPT_LIMIT)
+            require(sha == ref['hash'], 'Acceptance checks altered')
+            receipt = decode(raw)
+        else:
+            receipt=self.receipt(ref,max_bytes=8*policy['max_bytes']+1048576) if policy else self.receipt(ref)
         require(isinstance(receipt,dict),'Invalid check receipt')
         validate_check_receipt(receipt,task)
         if policy and current:require(receipt['inputs']==self.task_inputs(task),'Check inputs stale')
@@ -554,9 +567,17 @@ class Workspace:
             self.documentation_policy(body)
             ref=body.get('documentation_receipt')
             require(ref, 'Documentation reconciliation not recorded')
-            receipt=self.receipt(ref)
-            report=inside(self.path,receipt['report'])
-            require(report.is_file() and digest(report.read_bytes())==receipt['report_hash'], 'Documentation report altered')
+            from .acceptance import enabled, read, decode, RECEIPT_LIMIT
+            if enabled(body):
+                raw, sha, _ = read(self.path, ref['path'], RECEIPT_LIMIT)
+                require(sha == ref['hash'], 'Acceptance documentation altered')
+                receipt = decode(raw)
+                _, sha, _ = read(self.path, receipt['report'], RECEIPT_LIMIT)
+                require(sha == receipt['report_hash'], 'Acceptance documentation report altered')
+            else:
+                receipt=self.receipt(ref)
+                report=inside(self.path,receipt['report'])
+                require(report.is_file() and digest(report.read_bytes())==receipt['report_hash'], 'Documentation report altered')
             for relative,expected in receipt.get('doc_hashes',{}).items():
                 file=inside(self.project,relative)
                 require(file.is_file() and digest(file.read_bytes())==expected,'Declared documentation changed after reconciliation')
@@ -606,12 +627,10 @@ class Workspace:
             self.event(con,'documentation-recorded',{'id':tid,'receipt':path,'mode':policy['mode']})
             return {'task':tid,'documentation':'recorded','mode':policy['mode'],'note':'Content/source coverage require independent review; receipt is not a semantic certificate'}
 
-    def review(self, tid, token, actor, kind, report, findings):
+    def review(self, tid, token, actor, kind, report, findings=None):
         name(actor)
         require(kind in ('correctness', 'security'), 'Unknown reviewer kind')
-        path = inside(self.path, report)
-        require(path.is_file() and len(path.read_text().strip()) >= 80, 'Substantive workspace-relative review report required')
-        require(isinstance(findings, list) and all(isinstance(f, str) and f.strip() for f in findings), 'Findings must be a string list')
+        require(findings is None or isinstance(findings, list) and all(isinstance(f, str) and f.strip() for f in findings), 'Findings must be a string list')
         from .verification import guard
         with guard(self, tid, acceptance=True), self.transaction() as con:
             row = self.owned(con, tid, token, ('review',), candidate_presence=True)
@@ -621,11 +640,24 @@ class Workspace:
             checks = self.check_receipt(task,json.loads(row['checks']),current=True)
             snapshot = self.task_snapshot(json.loads(row['body']))
             require(checks['passed'] and checks['snapshot'] == snapshot, 'Checks stale or failed')
-            from .security import release_report
-            if kind == 'security': release_report(self, json.loads(row['body']), path)
+            from .acceptance import enabled, assess
+            binding = None
+            if enabled(task):
+                binding, declared = assess(self, task, row, kind, report)
+                require(findings is None or findings == declared, 'Acceptance findings conflict with report')
+                findings = declared
+                report_hash = binding['report_hash']
+            else:
+                path = inside(self.path, report)
+                require(path.is_file() and len(path.read_text().strip()) >= 80, 'Substantive workspace-relative review report required')
+                from .security import release_report
+                if kind == 'security': release_report(self, task, path)
+                findings = [] if findings is None else findings
+                report_hash = digest(path.read_bytes())
             reviews = json.loads(row['reviews'] or '{}')
             require(all(r.get('actor') != actor for k, r in reviews.items() if k != kind), 'Correctness and security reviewers must be distinct')
-            reviews[kind] = {'documentation_hash':self.documentation_state(json.loads(row['body']),snapshot).get('receipt_hash'), 'actor': actor, 'kind': kind, 'snapshot': snapshot, 'report': report, 'hash': digest(path.read_bytes()), 'findings': findings, 'at': time.time()}
+            reviews[kind] = {'documentation_hash':self.documentation_state(json.loads(row['body']),snapshot).get('receipt_hash'), 'actor': actor, 'kind': kind, 'snapshot': snapshot, 'report': report, 'hash': report_hash, 'findings': findings, 'at': time.time()}
+            if binding is not None: reviews[kind]['acceptance'] = binding
             con.execute('UPDATE tasks SET reviews=? WHERE id=?', (json.dumps(reviews), tid))
             self.event(con, 'reviewed', {'id': tid, 'kind': kind, 'actor': actor, 'findings': findings, 'reference': reviews[kind]})
         return reviews[kind]
@@ -645,7 +677,10 @@ class Workspace:
             require(doc_state['state']=='current',doc_state.get('reason','Documentation reconciliation required'))
             reviews = json.loads(row['reviews'] or '{}')
             from .security import required_reviews
+            from .acceptance import enabled, check as check_acceptance
+            if enabled(task): check_acceptance(self, task, row, close=True)
             for kind in required_reviews(task):
+                if enabled(task): continue
                 require(kind in reviews, 'Missing ' + kind + ' review')
                 review = reviews[kind]
                 p = inside(self.path, review['report'])
@@ -708,12 +743,20 @@ class Workspace:
             require(docs['state']=='current',docs.get('reason','Documentation outstanding'))
             reviews=json.loads(row['reviews'] or '{}')
             from .security import required_reviews
+            from .acceptance import enabled, check as check_acceptance
+            if enabled(body):
+                acceptance = check_acceptance(self, body, row)
+                if acceptance['state'] == 'open': return {'state':'findings','kind':'correctness','reason':'Acceptance clauses unresolved'}
+                return {'state':'current'}
             for kind in required_reviews(body):
                 if kind not in reviews:return {'state':'pending','kind':kind}
                 report=reviews[kind];file=inside(self.path,report['report'])
                 require(report['snapshot']==snapshot and file.is_file() and digest(file.read_bytes())==report['hash'],'Review stale or altered')
                 if kind=='correctness':require(report.get('documentation_hash')==docs['receipt_hash'],'Review does not cover current documentation')
                 if report['findings']:return {'state':'findings','kind':kind,'findings':report['findings']}
+            from .acceptance import check as check_acceptance
+            acceptance = check_acceptance(self, body, row)
+            if acceptance['state'] == 'open': return {'state':'findings','kind':'correctness','reason':'Acceptance clauses unresolved'}
             return {'state':'current'}
         except (Error,OSError,KeyError,ValueError,TypeError) as exc:
             return {'state':'stale','reason':str(exc)}

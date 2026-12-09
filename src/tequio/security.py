@@ -56,6 +56,11 @@ def release_report(workspace, task, path):
     if task.get('kind') != 'release':
         return
     report = load(path)
+    return release_report_data(workspace, task, report)
+
+
+def release_report_data(workspace, task, report):
+    from .core import require, inside
     require(isinstance(report, dict) and report.get('candidate_paths') == task['candidate_paths'], 'Release report must identify exact candidate_paths')
     coverage = report.get('coverage')
     require(isinstance(coverage, dict) and set(coverage) == set(COVERAGE), 'Release security report requires all coverage areas')

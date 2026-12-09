@@ -18,3 +18,7 @@ Scope the work to the assigned change/milestone and authorize only isolated fixt
 ## Security workflow
 
 Challenge the task security classification and actual boundary behavior. Release security review must cover the exact integrated candidate, dependencies/locks, configuration/defaults and privacy/export boundaries using the structured report. Read [security workflow](../tequio-tasks/references/security-workflow.md); record unresolved gaps honestly as findings.
+
+## Explicit acceptance evidence
+
+For enhanced work return authoritative structured security findings with exact current evidence hashes; preserve existing release coverage. Challenge checks that can pass without reaching the promised boundary, and refuse an insufficient disclosed substitute. Derive trust obligations before reconciling the author narrative. A frozen target may need a reviewed correction/successor; it does not waive qualification. Keep probes bounded and authorized and report missing evidence distinctly from a demonstrated violation.

@@ -86,6 +86,10 @@ def draft_readiness(row, body):
 def documentation(w, body):
     if not body.get('documentation_receipt'):
         return {'state': 'missing'}
+    from .acceptance import enabled
+    if enabled(body):
+        result = w.documentation_state(body)
+        return {'state': 'current' if result['state'] == 'current' else 'stale', 'receipt_hash': body['documentation_receipt']['hash']}
     state, receipt = reference(w, body['documentation_receipt'])
     if state != 'current':
         return {'state': state}
@@ -111,6 +115,12 @@ def documentation(w, body):
 
 
 def reviews(w, row, body, checks, docs):
+    from .acceptance import enabled, state as acceptance_state
+    if enabled(body):
+        from .security import required_reviews
+        result = acceptance_state(w, body, row, historical=row['status'] in ('done','superseded'))
+        state = {'supported':'current','open':'failed'}.get(result['state'], result['state'])
+        return {kind: {'state': state} for kind in required_reviews(body)}
     recorded = json.loads(row['reviews'] or '{}')
     if not isinstance(recorded, dict):
         return {'state': 'invalid'}
@@ -168,16 +178,19 @@ def proof(project, workspace, task=None):
             review = reviews(w, row, body, checks, docs)
             sources = paths(body.get('sources', []))
             files = paths(body.get('writes', []))
+            from .acceptance import state as acceptance_state
+            item['acceptance'] = acceptance_state(w, body, row, historical=row['status'] in ('done','superseded'))
             item.update(sources=sources, declared_files=files,
                         requirements=[{'requirement': i+1, 'sources': sources, 'declared_files': files,
                                        'evidence': ['checks','documentation','reviews']}
                                       for i, _ in enumerate(body.get('acceptance', []))],
                         checks=checks, documentation=docs, reviews=review)
+            from .acceptance import enabled as enhanced, state as clause_state
             dependencies = []
             with contextlib.closing(sqlite3.connect((w.path/'state.sqlite3').as_uri()+'?mode=ro', uri=True)) as con:
                 con.row_factory = sqlite3.Row
                 for tid in w.effective_dependencies(body,con):
-                    dep = con.execute('SELECT body,status FROM tasks WHERE id=?', (tid,)).fetchone()
+                    dep = con.execute('SELECT body,status,checks,reviews FROM tasks WHERE id=?', (tid,)).fetchone()
                     state = 'missing'
                     if dep:
                         definition = json.loads(dep[0])
@@ -185,6 +198,7 @@ def proof(project, workspace, task=None):
                         state = 'current' if (dep[1] == 'done' and w.expected_inputs(definition,con) == w.task_inputs(definition)
                             and definition.get('result_hash') == w.resource_hash(definition['writes'])
                             and (not scoped(definition) or definition.get('result_snapshot') == w.task_snapshot(definition))
+                            and (not enhanced(definition) or clause_state(w, definition, dep, historical=True)['state'] == 'supported')
                             and w.dependencies_current(con, definition)) else 'stale'
                     dependencies.append({'task': name(tid), 'state': state})
             item['dependencies'] = dependencies

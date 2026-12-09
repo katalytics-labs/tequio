@@ -137,6 +137,9 @@ class Revision:
         require(not set(new) & set(rows), 'Task IDs immutable; replacement IDs must be new')
         require(selected <= set(rows), 'Unknown superseded task')
         require(all(rows[t]['status'] != 'done' and rows[t]['status'] != 'superseded' for t in selected), 'Cannot supersede completed or superseded task')
+        from .acceptance import enabled
+        for old, replacements in p['replacements'].items():
+            require(not enabled(bodies[old]) or all(enabled(new[t]) for t in replacements), 'Acceptance contract cannot be dropped by replacement')
         edges = dict(old_edges); edges.update({tid: t.get('depends_on', []) for tid, t in new.items()})
         for r in p['rebindings']:
             tid = r['consumer']
@@ -183,7 +186,8 @@ class Revision:
         identity = {'operation': 'revision', 'version': 1, 'proposal_hash': raw_hash, 'context': context,
                     'state_hash': state_hash, 'graph_hash': _hash(edges)}
         rid = _hash(identity)
-        public = {'revision': rid, **identity, 'supersede': p['supersede'], 'new_tasks': list(new),
+        from .acceptance import counts
+        public = {'acceptance': counts(p['tasks']), 'revision': rid, **identity, 'supersede': p['supersede'], 'new_tasks': list(new),
                   'rebindings': p['rebindings'], 'affected_unfinished': unfinished,
                   'historical_consumers': sorted(historical), 'unaffected': sorted(set(rows) - affected), 'blockers': blockers}
         return p, public
