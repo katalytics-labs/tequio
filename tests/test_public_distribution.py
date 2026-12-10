@@ -87,10 +87,11 @@ class PublicDistribution(unittest.TestCase):
                     self.assertEqual(reference,(ROOT/'skills/tequio-briefing/SKILL.md').read_text())
 
     def test_synthetic_previous_inventory_upgrade_adds_briefing_preserves_draft(self):
+        from source_copy_fixture import copy_source
         # Synthetic old inventory tests upgrade mechanics, not a historical release archive.
         with tempfile.TemporaryDirectory() as temp:
             base=Path(temp);source=base/'source';project=base/'project';project.mkdir()
-            shutil.copytree(ROOT,source,ignore=shutil.ignore_patterns('.git','__pycache__','.tequio','.agents'))
+            copy_source(ROOT,source)
             shutil.rmtree(source/'skills/tequio-briefing')
             workflow=source/'src/tequio/workflow.py'
             workflow.write_text(workflow.read_text().replace("'brief': 'tequio-briefing', ",''))
@@ -110,9 +111,10 @@ class PublicDistribution(unittest.TestCase):
 
     def test_prefixed_instruction_tokens_both_trees_and_owned_upgrade(self):
         from tequio.core import Error
+        from source_copy_fixture import copy_source
         with tempfile.TemporaryDirectory() as temp:
             base=Path(temp);source=base/'source';project=base/'project';project.mkdir()
-            shutil.copytree(ROOT,source,ignore=shutil.ignore_patterns('.git','__pycache__','.tequio','.agents'))
+            copy_source(ROOT,source)
             extra=source/'skills/tequio-design/references/tokens.md';extra.parent.mkdir(exist_ok=True)
             extra.write_text('$tequio-tasks `$tequio-build` $tequio-check-extra $team-tequio-check $OTHER .tequio/skills/tequio-tasks/SKILL.md')
             design=source/'skills/tequio-design/SKILL.md'

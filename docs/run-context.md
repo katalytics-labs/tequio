@@ -36,3 +36,37 @@ Immutable definition identity is insufficient to describe a rebound consumer. Cu
 A supplied `model_delegation` block is validated with exact version1 keys, including boolean enabled; absent block preserves legacy behavior. Disabled still validates completely. Malformed/null/unsupported supplied data makes the whole policy observation invalid; unrelated top-level fields and the existing complete-JSON digest remain unchanged. Canonical key-order/whitespace equivalence remains; semantic on/off changes affect policy digest and checkpoint `policy_changed`. No context envelope/schema/database migration or automatic checkpoint repair is added.
 
 [Model delegation](model-delegation.md) and the payload-resident [Routing contract](../skills/tequio-routing/SKILL.md) specify caps, safe control/status behavior and private provenance. CLI configuration validity and drift observations do not authorize work, select models, authenticate identity or enforce host-required diversity. Existing policy/read observers retain their documented behavior; the new routing command's bounded no-follow IO is not a whole-policy parser migration.
+
+## Version2 execution acknowledgment
+
+The optional execution-checkpoint policy may use version2 with unchanged positive
+limit fields. Default policy version1 and its cumulative observations are preserved.
+A version2 checkpoint adds a top-level execution acknowledgment; envelope version1
+and the exact existing context keys remain. Context/task definitions, event prefix
+sequence barrier, exact event-column digest and global verification baseline come
+from one read-only SQLite snapshot and the same exact valid policy observation.
+Controller/workspace and policy identity are bound. The shared read-only policy
+observation returns parsed content and digest from the same legacy byte read;
+valid linked or large policy material is not silently reclassified by routing-only
+write restrictions. The separate routing writer guards remain unchanged. No extra
+database ledger or acceptance authority is created.
+
+Progress loads checkpoint bytes once for both clock and anchor checks. Compact
+resume passes that same-read observation through existing status/resume plumbing;
+it does not independently reread the mutable path to select a different anchor.
+Task-filtered progress validates the entire captured task set/prefix before
+filtering output. Missing, altered, incomplete, legacy or drifted anchors produce
+unknown/null new-count observations, not zero. Saved status describes the state
+before that checkpoint acknowledges its prefix. Subsequent progress reports
+lifetime publications and the new publications since the valid barrier, with
+acknowledged cumulative thresholds still visible.
+
+Version2 compact resume adds only allowlisted anchor state/barrier and at most
+three acknowledged-threshold items plus an omission count. Compact checkpoint
+reports captured/unknown anchor state, barrier and baseline-task count, omitting
+raw event data and baseline maps. Version1 compact fields are unchanged. A path/hash
+still refers to the exact observed or published bytes, not permanent retention or
+an atomic filesystem/database snapshot. Prefix integrity cannot reveal unknown
+pre-capture deletion or authenticate an owner who rewrites all local state.
+No digest or acknowledgment supplies continuation, spending, task acceptance or
+review authority.

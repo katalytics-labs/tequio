@@ -127,6 +127,27 @@ class Factory:
         require(self.context(spec)==entry['context'],'Specialist context changed; register and requalify')
         return spec
 
+    def diagnostics(self, sid):
+        """Read-only current qualification diagnosis without raw error prose."""
+        try:
+            with self.locked(readonly=True) as data:
+                entry = self.entry(data,sid)
+                if entry['workspace'] != str(self.w.path):
+                    return {'state':'unavailable', 'reason':'workspace-mismatch'}
+                spec, files = validate_package(self.package(entry))
+                if files != entry['files']:
+                    return {'state':'package-changed'}
+                current = self.context(spec)
+                before = entry['context']
+                require(isinstance(before,dict) and set(before) == set(current), 'Invalid context snapshot')
+                changed = sorted(k for k in current if before[k] != current[k])
+                if changed:
+                    return {'state':'context-changed', 'paths':changed}
+            self.resolve(sid,kind='research')
+            return {'state':'current'}
+        except (Error, OSError, ValueError, KeyError, TypeError):
+            return {'state':'unavailable', 'reason':'qualification-or-context-unavailable'}
+
     def register(self,source,author,replace=False):
         name(author)
         source=Path(source).resolve()

@@ -29,3 +29,32 @@ For routine pickup use internal `resume --summary`, retaining full default resum
 ## Optional model-delegation policy
 
 Keep meaningful delegation provenance private using `.tequio/templates/delegation-record.json` when useful, not per command. Separate requested choice from observed provider/model/family and host-metadata/agent-report/unknown source; unknown values stay null, family informational. Preserve actual fallback and pending required-diversity gaps instead of claiming the original request executed. Cite private refs without prompts/keys/endpoints/environment dumps. Read `.tequio/skills/tequio-routing/SKILL.md` for the complete installed contract. Policy digests/records do not certify models, authorization or current review acceptance.
+
+
+## Compact publication and review handoffs
+
+Use `checkpoint --summary TEXT --next TEXT --compact` when the full checkpoint response is unnecessary. It saves the same complete checkpoint and returns its exact publication reference/hash, time, counts and context categories without rereading a later replacement. The checkpoint path is mutable: retain the hash, inspect mismatches and never treat a later file at that path as the same publication automatically. Full output remains available by omitting `--compact`.
+
+Carry governing acceptance, candidate identity, exact evidence references, open findings, omissions/unknowns and next useful action. Use `show Task-A` or `proof Task-A` for targeted follow-up rather than copying the workspace history. Keep declared commands/resources and reports private. Compact output and a saved checkpoint grant no continuation authority and waive no current checks/docs or actual independent review.
+
+## Optional acknowledged execution checkpoints
+
+Policy version1 keeps cumulative correction thresholds. Explicit opt-in
+`execution_checkpoints:{version:2,wall_minutes:30,max_verifications_per_task:3}`
+uses the same positive-limit fields but allows a successful explicit checkpoint to
+acknowledge its exact observed event prefix. Lifetime publication counts remain;
+new verification demands count publications after the valid sequence barrier,
+even if their timestamps are older. Reclaim does not reset history and closed tasks
+do not loop-warn. Saved checkpoint status is pre-acknowledgment; inspect subsequent
+progress for the new anchor.
+
+A version2 task-filtered progress read still validates all captured task keys and
+prefix events. Missing, legacy, malformed, future, policy/controller-drifted or
+incomplete observations mean unknown/null new counts, never zero corrections.
+Compact views include allowlisted anchor state/barrier and bounded acknowledged
+thresholds with omission counts; inspect exact evidence when unknown or omitted.
+Do not hide cumulative failures, infer unobserved prior history, certify malicious
+owner authenticity or call missing billing telemetry zero. An acknowledgment is
+advisory and grants no scope, spending or continuation permission. All current
+freshness, verification/docs, ownership and actual independent-review gates remain.
+The default policy template stays version1; do not silently change project policy.

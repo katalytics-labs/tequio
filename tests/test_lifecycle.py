@@ -259,10 +259,10 @@ class MetadataRegression(unittest.TestCase):
 
 class BundleCompleteness(unittest.TestCase):
     def test_missing_required_skill_refuses_upgrade_without_mutation(self):
-        import shutil
+        from source_copy_fixture import copy_source
         with tempfile.TemporaryDirectory() as temp:
             base=Path(temp);source=base/'source';target=base/'target';target.mkdir()
-            shutil.copytree(ROOT,source,ignore=shutil.ignore_patterns('__pycache__'))
+            copy_source(ROOT,source)
             install(ROOT,target);before=(target/'.tequio/manifest.json').read_bytes()
             (source/'skills/tequio-inspect/SKILL.md').unlink()
             with self.assertRaises(Error):install(source,target)
@@ -286,9 +286,9 @@ class FinalReviewRegressions(unittest.TestCase):
 
 class GenericDistributionBoundary(unittest.TestCase):
     def test_bundle_refuses_accidental_project_specialist(self):
-        import shutil
+        from source_copy_fixture import copy_source
         with tempfile.TemporaryDirectory() as temp:
-            source=Path(temp)/'source';shutil.copytree(ROOT,source,ignore=shutil.ignore_patterns('__pycache__'))
+            source=Path(temp)/'source';copy_source(ROOT,source)
             original=(source/'bundle.json').read_bytes();private=source/'skills/private-project-specialist';private.mkdir();(private/'SKILL.md').write_text('Private project expertise')
             result=subprocess.run([sys.executable,str(source/'tools/build_bundle.py')],capture_output=True,text=True)
             self.assertNotEqual(result.returncode,0);self.assertIn('Distribution boundary',result.stderr)

@@ -128,3 +128,22 @@ with a source-only synthetic history/context regression and measured comparison.
 Byte facts do not authorize a path, private exception, destination or public export.
 Resource exhaustion refuses incomplete work; existing project guards require their
 own separately authorized adoption and baseline comparison.
+
+## Captured documentation provenance
+
+Reviewed revision version2 optionally retains a genuine first-claim documentation
+baseline for a strictly identical-contract unfinished replacement. First capture
+uses existing SQLite metadata/events; supplied or unproven legacy values and
+nonregular-file nulls cannot gain inheritance eligibility. Identity-only proposal
+mapping, source/capture/event/current-document hashes and actual dual review feed
+an atomic application and version2 effective binding. Central resolution binds
+history/application/reports/source/capture chains and target-baseline equality;
+provenance is salted into current inputs, with a retained salted expected-input
+witness protecting ordinary loss of live pointers. A small app-bound runtime
+reference also preserves the obligation through later reviewed graph changes,
+so lost metadata cannot be washed into legacy authority. No service, implicit
+historical migration or receipt transfer is introduced. Eight
+inherited generations are the maximum. Current replacement checks/docs/reviews
+remain mandatory; release of stale work stays available. Capability enforcement
+applies to supporting runtimes, not a retroactive guarantee about older code or a
+malicious local owner. See [the exact version2 contract](revision.md#opt-in-captured-documentation-inheritance-version-2).

@@ -303,6 +303,38 @@ class Workspace:
                 return 'dependency ' + tid + ' evidence unavailable or invalid; inspect current inputs, specialist qualification and resources'
         return None
 
+    def task_diagnostics(self, task):
+        """Bounded causal categories; no guessed historical component diffs."""
+        from .specialists import Factory
+        observations = []
+        for sid in task.get('specialists', []):
+            item = Factory(self).diagnostics(sid)
+            if item['state'] != 'current':
+                observations.append({'category':'specialist-' + item['state'],
+                                     'specialist':sid, 'details':item})
+        try:
+            with contextlib.closing(sqlite3.connect((self.path/'state.sqlite3').as_uri()+'?mode=ro',uri=True)) as con:
+                con.row_factory = sqlite3.Row
+                if self.expected_inputs(task,con) != self.task_inputs(task):
+                    observations.append({'category':'task-inputs-changed'})
+                issue = self.dependency_issue(con, task)
+                if issue:
+                    category = ('dependency-output-changed' if 'owned outputs changed' in issue else
+                                'dependency-inputs-changed' if 'task inputs changed' in issue else
+                                'dependency-context-changed' if 'scoped context snapshot changed' in issue else
+                                'dependency-unavailable')
+                    observations.append({'category':category})
+            if task.get('specialist_bindings', {}) != self.specialist_bindings(task):
+                observations.append({'category':'specialist-binding-changed'})
+            if task.get('result_hash') and task['result_hash'] != self.resource_hash(task['writes']):
+                observations.append({'category':'owned-output-changed'})
+            if task.get('result_snapshot') and task['result_snapshot'] != self.task_snapshot(task):
+                observations.append({'category':'task-context-changed'})
+        except (Error, OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            observations.append({'category':'evidence-unavailable'})
+        return {'state':'issues' if observations else 'current', 'issues':observations,
+                'note':'Aggregate input/snapshot hashes do not identify historical changed paths.'}
+
     def dependencies_current(self, con, task, trail=()):
         return self.dependency_issue(con, task, trail) is None
 
@@ -382,7 +414,11 @@ class Workspace:
             body=json.loads(row['body'])
             self.task_current(con, body)
             policy=self.documentation_policy(body)
+            computed_baseline='documentation_baseline' not in body
             body.setdefault('documentation_baseline',{path:(digest(inside(self.project,path).read_bytes()) if inside(self.project,path).is_file() else None) for path in policy['paths']})
+            if computed_baseline:
+                from .revision import capture_baseline
+                capture_baseline(self,body,con)
             body.pop('documentation_receipt',None)
             con.execute('UPDATE tasks SET body=? WHERE id=?',(json.dumps(body),row['id']))
             token = secrets.token_hex(24)
@@ -768,7 +804,7 @@ class Workspace:
         except (Error,OSError,KeyError,ValueError,TypeError) as exc:
             return {'state':'stale','reason':str(exc)}
 
-    def status(self, *, _checkpoint=None):
+    def status(self, *, _checkpoint=None, active=False):
         from .orientation import orient
         with contextlib.closing(sqlite3.connect((self.path/'state.sqlite3').as_uri()+'?mode=ro',uri=True)) as con:
             con.row_factory=sqlite3.Row
@@ -784,6 +820,28 @@ class Workspace:
             tasks=[]
             for row in rows:
                 task=json.loads(row['body']);waiting=[]
+                if active and row['status'] in ('done', 'superseded'):
+                    # Keep identity/shape failures visible while avoiding historical
+                    # detail observers that cannot affect active orientation.
+                    from .verification import paths as verification_paths
+                    lock, metadata = verification_paths(self,row['id'])
+                    if lock.exists() or metadata.exists():
+                        # Retained operation records have their own malformed-state
+                        # and OS-observation failures; preserve that safety boundary.
+                        self.verification_status(row['id'])
+                    from .freshness import scoped
+                    if stale:
+                        scoped(task)
+                    try:
+                        self.documentation_policy(task)
+                    except (Error,KeyError,TypeError,ValueError):
+                        pass
+                    if row['status']=='done':
+                        task.get('documentation_receipt')
+                    task['title']
+                    bool(row['lease'] and row['lease']<time.time())
+                    tasks.append({'id':row['id'], 'status':row['status']})
+                    continue
                 from .security import state as security_state
                 security = security_state(self, task, historical=row['status'] in ('done','superseded'))
                 if security['state']=='migration-required': waiting.append('security contract migration-required: '+security['reason'])
@@ -812,13 +870,21 @@ class Workspace:
             from .integration import Journal
             integration = Journal(self).status()
             from .execution_progress import status_observation
-            return {**(status_observation(self) if _checkpoint is None else status_observation(self,checkpoint=_checkpoint)), 'integration':integration,'workspace':str(self.path),'phases':phases,'stale_phases':stale,'tasks':tasks,'workflow':orient(phases,tasks,integration),'warning':'Active records are claims, not evidence of a live agent/process. Inspect actual handles before recovery.'}
+            result = {**(status_observation(self) if _checkpoint is None else status_observation(self,checkpoint=_checkpoint)), 'integration':integration,'workspace':str(self.path),'phases':phases,'stale_phases':stale,'tasks':tasks,'workflow':orient(phases,tasks,integration),'warning':'Active records are claims, not evidence of a live agent/process. Inspect actual handles before recovery.'}
+
+            if active:
+                from .reporting import active_status
+                return active_status(result)
+            return result
 
     def checkpoint(self, summary, next_action):
         require(summary.strip() and next_action.strip(), 'Summary and next action required')
         data = {'at': time.time(), 'summary': summary, 'next_action': next_action, 'project_snapshot': tree_hash(self.project, project=True), 'inputs': self.inputs(), 'status': self.status()}
-        from .run_context import VERSION, snapshot
-        data.update(checkpoint_version=VERSION, context=snapshot(self))
+        from .run_context import VERSION
+        from .execution_progress import checkpoint_context
+        context,acknowledgment=checkpoint_context(self)
+        data.update(checkpoint_version=VERSION,context=context)
+        if acknowledgment is not None:data['execution_acknowledgment']=acknowledgment
         write(self.path / 'checkpoint.json', data)
         return data
 

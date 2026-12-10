@@ -99,3 +99,65 @@ Record one meaningful selection/fallback using the optional private template, re
 For installation-only questions, opt-in `doctor --installation-only [--source PATH]` delivers `{installation_health: ...}` and avoids workspace status/task history and live lane inventory. Registered controller resolution remains necessary; existing installation asset/source scanning and bounded incomplete/unsafe observations remain intact. This reduces unrelated delivery and computation, not the cost of inspecting required asset bytes. Default doctor remains compatible. No task state, configuration, installation or source is repaired or initialized.
 
 Build guidance distinguishes known runner capability restrictions from product failures. Before expensive checks in a changed/restricted environment, a justified cheap capability observation can select an already-authorized capable executor. Neither capable means pending acceptance. Record runner provenance and cumulative attempts; no automatic permission widening, model substitution, skipped tests or reused PASS. Optional focused content feedback precedes stable full qualification where useful, without a new mandatory review cycle. Concise delta handoffs and meaningful process waits retain actual handles, responsiveness and checkpoints. These are host instructions, not CLI scheduling enforcement or measured token savings. Freshness hashing and every current acceptance gate remain unchanged.
+
+## Opt-in acknowledgment policy version 2
+
+Version1 and the default run-policy template retain cumulative unfinished-task
+threshold behavior and their existing output shape. Opt in explicitly by changing
+only `execution_checkpoints.version` to integer2; the same exact three keys and
+positive integer limits remain required. Booleans, malformed limits, extra fields
+and unsupported versions refuse policy validation. This is observation policy,
+not a spending budget or an execution authorization.
+
+For version2, a successful explicit checkpoint stores an additional top-level
+`execution_acknowledgment` record. The envelope remains checkpoint version1 and
+context keeps its existing exact shape. A single read-only SQLite transaction
+captures the context definitions/task set, all event columns through a sequence
+barrier and cumulative per-task verification baselines. The record binds controller
+identity, workspace, exact observed valid policy digest and the complete observed
+event prefix digest. No new ledger, acceptance receipt or persistent PASS cache is
+introduced. Context and acknowledgment share one parsed/digested policy-byte observation
+with the established read-only policy semantics, including valid local symlinks
+and large policy files. The routing writer retains its separate bounded no-follow
+safety contract; it is not a new gate on legacy observation. Filesystem state and
+SQLite are still not one atomic transaction.
+
+Version2 progress validates the prefix and complete captured task-set baseline
+before deriving new counts, even for `progress Task-A`. Only output task rows are
+filtered afterward; another task's missing or altered prefix cannot disappear from
+validation. Event order uses sequence, so an older timestamp on a publication
+beyond the barrier still counts as new. Newly created tasks genuinely absent from
+the captured set have zero baseline; a later ID cannot legitimize a publication
+already inside that earlier prefix. Reclaim never resets cumulative history.
+Done/superseded tasks remain excluded from verification-loop demands.
+
+`published_verifications` and other existing counters describe lifetime observed
+publications. Version2 task rows additionally expose
+`verifications_since_acknowledgment`, an integer only with a current complete
+anchor, otherwise null. `execution_checkpoints.acknowledgment` reports current or
+unknown with the observed barrier. `acknowledged_thresholds` retains visible
+unfinished tasks whose cumulative threshold is already acknowledged; fresh
+verification demands use publications since that barrier. Checkpointing therefore
+does not erase correction history. Healthy history/counters are never reset by
+acknowledgment; corrupt or missing history is not certified as a lower valid total.
+
+Missing/legacy/malformed/truncated/future, controller/policy-drifted or incomplete
+anchors remain unknown, never zero new corrections. Missing task keys, duplicate
+JSON fields, post-capture insertion/deletion or same-sequence changes invalidate
+relevant observations. Incomplete current history cannot acquire a new
+acknowledgment. Wall-clock unknown, elapsed limits and incomplete-observation
+reasons remain independent and visible. Saved checkpoint status is the observation
+**before** its own acknowledgment; subsequent progress evaluates the new record.
+Clock and acknowledgment reuse one checkpoint-byte observation, including when
+compact resume supplies its same-read reference. Compact views allowlist the new
+anchor categories and cap acknowledged-threshold rows with omission counts; raw
+policy/event prose and complete baseline maps are omitted.
+
+Prefix integrity covers the history actually observed at capture and later changes
+to that prefix. It cannot discover unknowable deletions before the anchor or
+authenticate a malicious local owner rewriting all state. Counts remain historical
+CLI publications, not all launched attempts, actual agent work, tokens or billing.
+The prefix scan is linear history work, not a universal performance improvement.
+An acknowledgment grants no scope, continuation or spending permission and changes
+no freshness, verification, documentation, owner, dependency or independent-review
+gate. Keep actual current acceptance evidence and genuine reviews mandatory.

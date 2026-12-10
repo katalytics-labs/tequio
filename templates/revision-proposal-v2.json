@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "reason": "Carry a genuine captured documentation change into an identical-contract replacement.",
+  "supersede": [
+    "Task-A"
+  ],
+  "replacements": {
+    "Task-A": [
+      "Task-B"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "Task-B",
+      "title": "Implement bounded application behavior",
+      "outcome": "A caller observes the specified bounded application result.",
+      "scope": "Implement the sourced bounded behavior and its failure cases.",
+      "exclusions": "No unrelated features or external operations.",
+      "sources": [
+        "briefs/brief.md",
+        "analysis/requirements.md",
+        "plans/delivery.md"
+      ],
+      "depends_on": [],
+      "reads": [],
+      "writes": [
+        "src/app.py",
+        "docs/guide.md"
+      ],
+      "specialists": [],
+      "risk": "normal",
+      "stage": "ready",
+      "acceptance": [
+        "Actual application behavior and denied paths match the governing sources."
+      ],
+      "checks": [
+        [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ]
+      ],
+      "handoff": "Return current checks, documentation reconciliation, actual review and remaining limitations.",
+      "documentation": {
+        "mode": "update",
+        "paths": [
+          "docs/guide.md"
+        ],
+        "reason": "Document the actual bounded application behavior and its failure paths."
+      },
+      "freshness": {
+        "mode": "global"
+      },
+      "security_assessment": {
+        "surfaces": [],
+        "reason": "Assess this bounded source change against actual security surfaces before preparing a real proposal."
+      },
+      "capture": {
+        "version": 1,
+        "mode": "bounded-v1",
+        "max_bytes": 1048576
+      },
+      "acceptance_evidence": {
+        "version": 1,
+        "permits": [
+          [
+            "executed"
+          ]
+        ]
+      }
+    }
+  ],
+  "rebindings": [],
+  "documentation_inheritance": {
+    "Task-B": "Task-A"
+  }
+}

@@ -96,6 +96,11 @@ class RevisionCLI(unittest.TestCase):
         with self.w.transaction() as con:
             con.execute('INSERT INTO meta VALUES (?,?)',('revision-version','2'))
         code,out,err=self.call('status')
+        self.assertEqual(code,0,err)
+        self.assertEqual(json.loads(out)['tasks'],[])
+        with self.w.transaction() as con:
+            con.execute('UPDATE meta SET value=? WHERE key=?',('3','revision-version'))
+        code,out,err=self.call('status')
         self.assertEqual(code,2);self.assertIn('Unsupported revision',err)
         self.assertEqual(out,'')
 

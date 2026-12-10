@@ -100,7 +100,9 @@ class ResumeContext(unittest.TestCase):
         from tequio.freshness import RUNTIME_FIELDS
         with contextlib.closing(sqlite3.connect(self.w.path / 'state.sqlite3')) as con:
             body = json.loads(con.execute("SELECT body FROM tasks WHERE id='A'").fetchone()[0])
-            for key in RUNTIME_FIELDS - {'inputs', 'specialist_bindings'}: body[key] = 'runtime observation'
+            # Provenance is runtime metadata but an arbitrary unbound hint is invalid.
+            # Its legitimate scope projection is exercised by provenance lifecycle tests.
+            for key in RUNTIME_FIELDS - {'inputs', 'specialist_bindings', 'documentation_provenance'}: body[key] = 'runtime observation'
             con.execute("UPDATE tasks SET body=? WHERE id='A'", (json.dumps(body),))
             con.commit()
         self.assertFalse(self.unchanged_read()['task_scope_changed'])

@@ -26,9 +26,10 @@ class SelfInstallation(unittest.TestCase):
         self.temp.cleanup()
 
     def source(self):
+        from source_copy_fixture import copy_source
         self.count += 1
         source = self.base / ('source-' + str(self.count))
-        shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns('.git', '.tequio', '.agents', '__pycache__'))
+        copy_source(ROOT, source)
         return source
 
     def image(self, root):

@@ -115,3 +115,32 @@ Completed evidence can become stale after a legitimate read-context change even 
 ## Explicit acceptance evidence
 
 Before final review, supply governing scope and neutral primary evidence first; reconcile author conclusions after the reviewer derives expected outcomes. For enhanced tasks follow the installed task contract and structured review templates, preserving actual report findings and current receipt hashes. A success exit, model-only substitute or prose disclosure cannot close an unobserved required boundary. Inspect shared reviewer guidance for anti-vacuity and comparative presentation checks. A frozen candidate limits edits, not findings: stop qualification on a functional acceptance failure and use Redirect for an owned correction or reviewed successor. Assign combined acceptance to an existing integration owner with its own end-to-result observation; do not add a review round to every leaf task.
+
+
+## Candidate preservation and bounded review context
+
+Before formal verification, inspect the actual candidate diff against the known task or integration baseline and trace affected callers, preserved functions, denied/error paths and strict interface consumers. A small edit can remove existing behavior. If no reliable baseline is available, state the comparison limit; `HEAD` alone may omit committed task work or include unrelated changes. This is development guidance, not another receipt or a substitute for tests and current independent review.
+
+Hand reviewers governing acceptance and exact source references first, then candidate identity, changed scope, current check/docs references, open findings and relevant adverse cases. Keep author conclusions separate from evidence. Reuse supported investigation and reread changed or uncertain inputs rather than replaying project history. Focused correction feedback does not replace final current correctness/security review. Dependency-only revisions still need distinct actual correctness and red-team reviewers; byte equality cannot prove semantic compatibility.
+
+## Optional acknowledged execution checkpoints
+
+Policy version1 keeps cumulative correction thresholds. Explicit opt-in
+`execution_checkpoints:{version:2,wall_minutes:30,max_verifications_per_task:3}`
+uses the same positive-limit fields but allows a successful explicit checkpoint to
+acknowledge its exact observed event prefix. Lifetime publication counts remain;
+new verification demands count publications after the valid sequence barrier,
+even if their timestamps are older. Reclaim does not reset history and closed tasks
+do not loop-warn. Saved checkpoint status is pre-acknowledgment; inspect subsequent
+progress for the new anchor.
+
+A version2 task-filtered progress read still validates all captured task keys and
+prefix events. Missing, legacy, malformed, future, policy/controller-drifted or
+incomplete observations mean unknown/null new counts, never zero corrections.
+Compact views include allowlisted anchor state/barrier and bounded acknowledged
+thresholds with omission counts; inspect exact evidence when unknown or omitted.
+Do not hide cumulative failures, infer unobserved prior history, certify malicious
+owner authenticity or call missing billing telemetry zero. An acknowledgment is
+advisory and grants no scope, spending or continuation permission. All current
+freshness, verification/docs, ownership and actual independent-review gates remain.
+The default policy template stays version1; do not silently change project policy.

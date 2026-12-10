@@ -281,7 +281,7 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(self.w.task_inputs(task), task['inputs'])
         self.accept(); self.engine.apply(self.rid)
         with self.w.transaction() as con:
-            con.execute("UPDATE meta SET value='2' WHERE key='revision-version'")
+            con.execute("UPDATE meta SET value='3' WHERE key='revision-version'")
         with self.assertRaisesRegex(Error, 'Unsupported'): dependencies(self.w, task)
         with self.w.transaction() as con:
             con.execute("UPDATE meta SET value='1' WHERE key='revision-version'")

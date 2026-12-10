@@ -15,7 +15,7 @@ def digest(value):
 def valid_checkpoints(value):
     return (isinstance(value, dict)
             and set(value) == {'version', 'wall_minutes', 'max_verifications_per_task'}
-            and type(value['version']) is int and value['version'] == 1
+            and type(value['version']) is int and value['version'] in (1,2)
             and all(type(value[key]) is int and value[key] > 0
                     for key in ('wall_minutes', 'max_verifications_per_task')))
 
@@ -113,16 +113,21 @@ def _parsed_policy(raw):
     return {'state': 'valid' if valid else 'invalid', 'digest': fingerprint}, value
 
 
-def policy(path):
-    # Existing observers retain their legacy read/parser semantics. The bounded
-    # safe-file contract belongs to the explicit routing operation.
+def policy_observation(path):
+    """Legacy read-only policy bytes parsed once, without routing-write gates."""
     try:
-        raw = (path / 'run-policy.json').read_bytes()
+        raw=(path/'run-policy.json').read_bytes()
     except FileNotFoundError:
-        return {'state': 'missing', 'digest': None}
+        return {'state':'missing','digest':None},None
     except OSError:
-        return {'state': 'unreadable', 'digest': None}
-    return _parsed_policy(raw)[0]
+        return {'state':'unreadable','digest':None},None
+    return _parsed_policy(raw)
+
+
+def policy(path):
+    # Existing observers retain legacy read/parser semantics. The bounded
+    # no-follow safe-file contract belongs to the explicit routing operation.
+    return policy_observation(path)[0]
 
 
 def routing(project, workspace_name, action='status'):
@@ -200,21 +205,22 @@ def routing(project, workspace_name, action='status'):
         return {**result, 'changed': True, 'previous_policy_digest': previous}
 
 
-def snapshot(workspace):
-    with contextlib.closing(sqlite3.connect((workspace.path / 'state.sqlite3').as_uri() + '?mode=ro', uri=True)) as con:
-        rows = con.execute('SELECT id,body,status FROM tasks ORDER BY id').fetchall()
-    definitions = []
-    from .revision import binding
-    for tid, body, state in rows:
-        task = json.loads(body)
-        item = (tid, {k: v for k, v in task.items() if k not in RUNTIME_FIELDS})
-        edge = binding(workspace, task)
-        if edge is not None:
-            item = (*item, edge)
-        definitions.append(item)
-    return {'policy': policy(workspace.path), 'task_ids': [r[0] for r in rows],
-            'task_scope_digest': digest(definitions),
-            'progress_digest': digest([(tid, status) for tid, body, status in rows])}
+def snapshot(workspace, *, connection=None, policy_observation=None):
+    manager=contextlib.nullcontext(connection) if connection is not None else contextlib.closing(
+        sqlite3.connect((workspace.path/'state.sqlite3').as_uri()+'?mode=ro',uri=True))
+    with manager as con:
+        rows=con.execute('SELECT id,body,status FROM tasks ORDER BY id').fetchall()
+        definitions=[]
+        from .revision import binding
+        for tid,body,state in rows:
+            task=json.loads(body)
+            item=(tid,{k:v for k,v in task.items() if k not in RUNTIME_FIELDS})
+            edge=binding(workspace,task,con)
+            if edge is not None:item=(*item,edge)
+            definitions.append(item)
+    return {'policy':policy(workspace.path) if policy_observation is None else policy_observation,
+            'task_ids':[r[0] for r in rows], 'task_scope_digest':digest(definitions),
+            'progress_digest':digest([(tid,status) for tid,body,status in rows])}
 
 
 def valid_context(value):
@@ -358,7 +364,7 @@ def compact_resume(workspace):
             'observed_group_live':v.get('observed_group_live') if type(v.get('observed_group_live')) is bool else None,
             'attempt_state':enum(a.get('state'),{None,'completed','stopped','reconciled','preparing','launching','running','unknown'},'unknown')}})
     cp=current['execution_checkpoints'];reasons=[]
-    codes={'policy-missing','policy-invalid','policy-unreadable','policy-changed-during-read','legacy-unbudgeted','checkpoint-time-unknown','wall-time-checkpoint','verification-checkpoint','observation-incomplete'}
+    codes={'policy-missing','policy-invalid','policy-unreadable','policy-changed-during-read','legacy-unbudgeted','checkpoint-time-unknown','wall-time-checkpoint','verification-checkpoint','observation-incomplete','checkpoint-acknowledgment-unknown'}
     raw_reasons=cp.get('reasons',[])
     if not isinstance(raw_reasons,list):bad=True;raw_reasons=[{'reason':'observation-incomplete'}]
     for reason in raw_reasons[:3]:
@@ -378,6 +384,23 @@ def compact_resume(workspace):
                 'clock':enum(cp.get('clock'),{'missing','unusable','policy-unavailable','policy-drift','invalid-time','observed','unavailable'}),
                 'elapsed_wall_seconds':elapsed,'checkpoint_required':required,
                 'reasons':reasons,'omitted_reasons':max(0,len(raw_reasons)-3)}
+    if limits is not None and limits['version']==2:
+        acknowledgment=cp.get('acknowledgment',{})
+        if not isinstance(acknowledgment,dict):bad=True;acknowledgment={}
+        anchor_state=enum(acknowledgment.get('state'),{'current','unknown'},'unknown')
+        barrier=acknowledgment.get('barrier')
+        if (anchor_state=='current' and (type(barrier) is not int or barrier<0)
+                or anchor_state=='unknown' and barrier is not None):
+            bad=True;barrier=None;anchor_state='unknown';checkpoint['checkpoint_required']=True
+        checkpoint['acknowledgment']={'state':anchor_state,'barrier':barrier}
+        raw_acknowledged=cp.get('acknowledged_thresholds',[])
+        if not isinstance(raw_acknowledged,list):bad=True;raw_acknowledged=[]
+        checkpoint['acknowledged_thresholds']=[]
+        for item in raw_acknowledged[:3]:
+            if not isinstance(item,dict):bad=True;item={}
+            checkpoint['acknowledged_thresholds'].append({'task':ident(item.get('task')),
+                'reason':enum(item.get('reason'),{'verification-threshold-acknowledged'},'observation-incomplete')})
+        checkpoint['omitted_acknowledged_thresholds']=max(0,len(raw_acknowledged)-3)
     issue=(r['checkpoint_issue'] or {}).get('code')
     checkpoint_state={'missing':'missing','unsafe-checkpoint':'unavailable','unreadable-checkpoint':'unavailable','legacy-context-unknown':'legacy','unsupported-version':'unsupported'}.get(issue,'invalid' if issue else 'available')
     if issue not in {None,'missing','unsafe-checkpoint','unreadable-checkpoint','legacy-context-unknown','unsupported-version','unreadable-or-invalid-json','invalid-shape','invalid-context'}:bad=True;issue='invalid-context';checkpoint_state='invalid'

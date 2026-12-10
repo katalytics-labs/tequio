@@ -4,7 +4,7 @@ import sqlite3
 import contextlib
 from pathlib import Path
 
-RUNTIME_FIELDS = {'inputs', 'specialist_bindings', 'documentation_baseline',
+RUNTIME_FIELDS = {'inputs', 'specialist_bindings', 'documentation_baseline', 'documentation_provenance',
                   'documentation_receipt', 'result_hash', 'result_snapshot'}
 
 

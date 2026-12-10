@@ -74,7 +74,7 @@ class ExecutionProgress(unittest.TestCase):
         for field in good:
             for value in [True, False, 0, -1, 1.5, '2', float('nan'), float('inf')]:
                 bad.append({**good, field: value})
-        bad.append({**good, 'version': 2})
+        bad.append({**good, 'version': 3})
         for value in bad:
             with self.subTest(value=value):
                 self.write_policy(value)

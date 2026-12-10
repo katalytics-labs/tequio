@@ -41,3 +41,10 @@ Orient around delivered product behavior, open acceptance and the next useful sl
 For optional workspace routing questions, use `$tequio-routing status` (omitted action also means status), backed by `python3 bin/tequio --project ROOT --workspace NAME routing status`. Read `.tequio/skills/tequio-routing/SKILL.md` for complete installed defaults/schema/limits. Status creates nothing; invalid/unreadable enabled is unknown, not disabled. Report configuration state/digest without private choices/rationales or inferred actual-model compliance. On/off needs explicit owner intent; status must not mutate preferences. Missing host controls/identity remain unknown, with required enabled diversity pending at the host level, not a new CLI completion gate.
 
 For an installation-specific question, `doctor --installation-only [--source PATH]` returns only installation health without workspace status or live lane inventory. It preserves existing health observations and limits; it does not upgrade or repair. Default doctor stays unchanged. Use this on demand, not as a routine Status asset scan.
+
+
+## Focused current observations
+
+For routine orientation start with `status --active` and `resume --summary`; retain full `status --all` for targeted historical inspection. `show Task-A` reads one declared definition and its effective dependencies/evidence states. Use `proof Task-A` for acceptance evidence and `progress Task-A` for cumulative publication/checkpoint observations. Counts, omissions, unavailable states and changed completed prerequisites still matter; smaller output is not acceptance or permission to recover.
+
+`revise preview --proposal tasks/change.json --compact` summarizes unaffected history without changing graph identity; `--diagnostics` adds advisory overlap observations. Prepared revisions retain their full private evidence. Compact views can still contain large actionable lists. Show exposes sensitive declared commands/resources; none of these views is an automatic public export. Do not turn cumulative counts into invented token or billing estimates.

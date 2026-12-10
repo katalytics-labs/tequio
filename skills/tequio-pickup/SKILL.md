@@ -37,3 +37,32 @@ Resume with the usable product outcome, remaining acceptance/findings, next usef
 ## Optional model-delegation policy
 
 Reconcile optional enabled model policy and policy_changed with actual host controls, pinned choices, authorization and saved private delegation records. Read `.tequio/skills/tequio-routing/SKILL.md` for the complete installed contract; do not enable/disable silently or opportunistically bypass required diversity. Distinguish requested selectors from actual observations and truthful unknown/fallback. Required unknown remains host review-pending while enabled; explicit owner off suspends only this optional workspace preference, not mandatory evidence/actors or higher-priority rules. CLI validity/drift does not dispatch/authenticate models or enforce diversity.
+
+
+## Focused reconciliation
+
+Begin with `resume --summary` and `status --active`, then inspect `show Task-A`, `proof Task-A` and exact private evidence for the named work. Use full history when omitted or uncertain context requires it. Show distinguishes immutable declared dependencies from the effective graph and includes potentially sensitive declared commands/resources; it is not a public export or an execution instruction.
+
+If a compact checkpoint reference was saved, compare its hash with the actual publication before relying on it; the path can have been replaced. A mismatch calls for current reconciliation, never automatic repair or stale-PASS reuse. Reuse established investigation, reread changed inputs and preserve required distinct final reviewers. Unknown usage, changed prerequisites and unavailable evidence remain explicit even when the response is small.
+
+## Optional acknowledged execution checkpoints
+
+Policy version1 keeps cumulative correction thresholds. Explicit opt-in
+`execution_checkpoints:{version:2,wall_minutes:30,max_verifications_per_task:3}`
+uses the same positive-limit fields but allows a successful explicit checkpoint to
+acknowledge its exact observed event prefix. Lifetime publication counts remain;
+new verification demands count publications after the valid sequence barrier,
+even if their timestamps are older. Reclaim does not reset history and closed tasks
+do not loop-warn. Saved checkpoint status is pre-acknowledgment; inspect subsequent
+progress for the new anchor.
+
+A version2 task-filtered progress read still validates all captured task keys and
+prefix events. Missing, legacy, malformed, future, policy/controller-drifted or
+incomplete observations mean unknown/null new counts, never zero corrections.
+Compact views include allowlisted anchor state/barrier and bounded acknowledged
+thresholds with omission counts; inspect exact evidence when unknown or omitted.
+Do not hide cumulative failures, infer unobserved prior history, certify malicious
+owner authenticity or call missing billing telemetry zero. An acknowledgment is
+advisory and grants no scope, spending or continuation permission. All current
+freshness, verification/docs, ownership and actual independent-review gates remain.
+The default policy template stays version1; do not silently change project policy.

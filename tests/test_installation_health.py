@@ -26,7 +26,8 @@ class Health(unittest.TestCase):
     def manifest(self,update):
         p=self.root/'.tequio/manifest.json';m=json.loads(p.read_text());update(m);p.write_text(json.dumps(m))
     def source(self,name="source"):
-        p=Path(self.temp.name)/name;shutil.copytree(ROOT,p,ignore=shutil.ignore_patterns('.git','.tequio','.agents','__pycache__'));return p
+        from source_copy_fixture import copy_source
+        p=Path(self.temp.name)/name;copy_source(ROOT,p);return p
     def rehash(self,source,rel):
         p=source/'bundle.json';b=json.loads(p.read_text());b['files'][rel]=hashlib.sha256((source/rel).read_bytes()).hexdigest();p.write_text(json.dumps(b))
     def test_fresh_prefixed_snapshot_and_no_workspace_cli(self):

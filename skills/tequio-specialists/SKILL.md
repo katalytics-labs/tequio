@@ -30,3 +30,10 @@ Project-generated assets remain private, separate from installer-owned bundles. 
 ## Security workflow
 
 For security-sensitive or release work, resolve relevant expertise through project-owned specialists and qualify it normally; do not invent a shipped generic catalog. Read [security workflow](../tequio-tasks/references/security-workflow.md) for release coverage and the restriction on research-only specialists.
+
+
+## Avoid predictable context cascades
+
+Separate material consulted during research from assumptions that genuinely govern continuing qualification. Bind minimal truthful contract/version context; do not pin mutable implementation merely because it was read. Mutable contracts and dependency locks can still be essential qualification inputs. Keep actual task reads/shared contracts/configuration complete: removing a security-relevant assumption to suppress drift is not an optimization. Existing pins and stored task definitions remain binding until normal reviewed replacement and requalification.
+
+Before claim, inspect planned specialist-context/write overlaps. `prepare-tasks <task-array> --author AUTHOR --diagnostics` and `revise preview --proposal tasks/change.json --diagnostics --compact` add explicit advisory diagnostics after the normal gates. These commands cannot make a stale/unqualified ready specialist preparable. Drafts can expose missing qualification; use `specialists list` for current registry state. An authorized edit can stale qualification, including a directory ancestor overlap. Warnings neither exempt writes nor refresh packages, waive review or authorize graph changes.

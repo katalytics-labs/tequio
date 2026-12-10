@@ -23,8 +23,15 @@ next action, phase staleness, execution/checkpoint information, integration and
 Git-lane diagnostics. An active claim is still not proof of a live agent.
 Inspection does not grant recovery authority or certify acceptance.
 
-This view reduces serialized task detail, not status computation: the full
-observation is computed before projection. Integration/lane sections remain full,
-so this is neither a fixed byte limit nor a public-safe export. Historical details
-remain available through the default view. Counts are exact for the task rows
-observed; the entire multi-source report is not an atomic filesystem snapshot.
+The CLI uses `Workspace.status(active=True)` to avoid unnecessary fileless
+terminal detail observations while preserving the same active projection and
+exact history counts. Historical shape/path validation, retained operation
+observations and completed-prerequisite checks remain real work; see
+[backend observation efficiency](observation-efficiency.md) for the precise
+boundary and synthetic measurement limits. The default `Workspace.status()`
+continues to compute full history.
+
+Integration/lane sections remain full, so this is neither a fixed byte limit nor
+a public-safe export. Historical details remain available through the default
+view. Counts are exact for the task rows observed; the entire multi-source report
+is not an atomic filesystem snapshot.

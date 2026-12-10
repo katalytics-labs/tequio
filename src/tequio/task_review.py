@@ -64,6 +64,47 @@ class TaskReview:
         require(len({t['id'] for t in tasks}) == len(tasks), 'Duplicate task IDs')
         return tasks
 
+    def diagnostics(self, tasks):
+        """Advisory overlap preflight; never qualification or preparation authority."""
+        from .specialists import Factory, validate_package
+        require(isinstance(tasks,list), 'Diagnostics require a task array')
+        issues = []
+        for task in tasks:
+            require(isinstance(task,dict), 'Diagnostics require task objects')
+            name(task.get('id'))
+            require(isinstance(task.get('specialists',[]),list) and
+                    all(isinstance(sid,str) for sid in task.get('specialists',[])),
+                    'Diagnostics require specialist identifiers')
+            require(isinstance(task.get('writes'),list) and
+                    all(isinstance(resource,str) and resource for resource in task['writes']),
+                    'Diagnostics require explicit write resources')
+            for sid in task.get('specialists', []):
+                try:
+                    factory = Factory(self.w)
+                    with factory.locked(readonly=True) as data:
+                        entry = factory.entry(data,sid)
+                        spec, files = validate_package(factory.package(entry))
+                        require(entry['workspace'] == str(self.w.path) and files == entry['files'],
+                                'Specialist declaration unavailable')
+                        for relative in spec.get('project_context', []):
+                            context_path = inside(self.w.project,relative)
+                            for resource in task['writes']:
+                                write_path = inside(self.w.project,resource)
+                                if self.w.overlaps(context_path,write_path):
+                                    issues.append({'task':task['id'], 'specialist':sid,
+                                                   'category':'context-write-overlap',
+                                                   'context':str(context_path.relative_to(self.w.project)),
+                                                   'write':str(write_path.relative_to(self.w.project))})
+                    observed = factory.diagnostics(sid)
+                    if observed['state'] != 'current':
+                        issues.append({'task':task['id'], 'specialist':sid,
+                                       'category':'specialist-' + observed['state']})
+                except (Error, OSError, ValueError, KeyError, TypeError):
+                    issues.append({'task':task.get('id'), 'specialist':sid,
+                                   'category':'specialist-unavailable'})
+        return {'schema_version':1, 'state':'issues' if issues else 'clear', 'issues':issues,
+                'note':'Advisory only: an authorized write can stale qualification; existing gates and reviewed recovery remain required.'}
+
     def context(self, tasks, *, binding_tasks=None):
         # Sources may live outside phase directories; every cited file matters.
         sources = sorted({src.split('#')[0] for task in tasks for src in task['sources']})

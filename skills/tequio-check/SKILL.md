@@ -49,3 +49,10 @@ path/mode/inventory/rule/exception decisions context-bound for every relevant
 commit; do not substitute tip-only inspection or cached PASS for current proof.
 Use one focused independent review of the stable bounded correction and narrow
 rechecks for actual findings, preserving every applicable mandatory gate.
+
+
+## Preserve the real candidate
+
+Compare the candidate with its known task/integration baseline before formal verification. Inspect affected callers and strict consumers, retained functions, and relevant denied/error paths. `HEAD` is useful only when it represents that baseline; identify uncertainty rather than assuming a complete diff. Keep cheap development feedback separate from registered proof. Stabilize implementation and maintained docs before expensive checks, then obtain the required current independent reviews. No extra generic scanner or receipt follows from this guidance.
+
+Use `show Task-A` for a focused declared definition, effective dependencies and evidence categories, then `proof Task-A` and exact private receipt references for acceptance. Show includes potentially sensitive declared commands/resources; it omits claim tokens, raw results and report prose but is not a public export. Sequential observations and hashes do not certify semantic coverage or authorize execution.

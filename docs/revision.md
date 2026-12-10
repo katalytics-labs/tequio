@@ -63,3 +63,71 @@ See [supported successor recovery](prerequisite-recovery.md). Add reviewed fresh
 ## Acceptance evidence policy
 
 Revision preparation validates a supplied `acceptance_evidence` contract just like ordinary batch authoring and reports enhanced/legacy proposal counts. A mapped replacement of an enhanced task cannot omit its policy. Changes to acceptance, permitted evidence or required observations require reviewed new definitions; they cannot be waivers in a completion report. A frozen write boundary limits repairs, not findings: retain a failed/unverified acceptance decision and revise the affected unfinished task, or create a fresh successor and explicitly rebind unfinished consumers when the earlier task is complete. Preserve original definitions, observations and completion history. Broad replan has no machine-readable replacement map; reviewers must guard against acceptance narrowing. See [acceptance evidence](acceptance-evidence.md).
+
+## Opt-in captured documentation inheritance (version 2)
+
+Version 1 remains the default grammar and retains its response, claim/reclaim and
+fresh-evidence behavior. Version 2 adds exactly one key to the existing six:
+`documentation_inheritance`, a nonempty object mapping a new task ID to its
+selected predecessor ID. Each mapped predecessor must have exactly that one
+replacement. Values are identities only; no baseline digests, commits or evidence
+receipts may be supplied. New version2 definitions reject runtime fields such as
+`documentation_baseline`, `inputs`, specialist bindings and prior receipts.
+The synthetic opt-in envelope is `templates/revision-proposal-v2.json`; substitute
+actual matching definitions and an eligible existing source before use.
+
+Inheritance is deliberately narrow. The predecessor must be unfinished, released,
+unowned and free of live/unknown verification operations. Its documentation
+policy must be `update` with nonempty owned paths, identical to the replacement;
+ordered sources and all immutable fields other than ID/dependencies must also
+match. Changes to acceptance, checks, writes, qualification requirements or docs
+policy cannot inherit. Completed tasks cannot be rewritten through this feature.
+
+A genuine new first claim computes the baseline and records versioned capture
+metadata plus a matching capture event in the same SQLite claim transaction.
+Definition, exact baseline and event bytes are integrity-bound. A null entry means
+an actually absent file. Existing directories and other nonregular states cannot
+obtain capture eligibility. Existing supplied or legacy baselines retain ordinary
+claim/reclaim behavior but are not retroactively authenticated or silently
+recaptured after edits. Without a genuine capture or a valid inherited chain,
+version2 inheritance refuses; hashing an old stored value now does not prove its
+original observation. No automatic historical migration is provided.
+
+Preparation and both actual revision reviewers bind the mapping, source body and
+projection, capture/event reference, baseline, current doc bytes/modes and graph.
+Apply rechecks them under the existing ownership/operation guards, then atomically
+stores the new inherited baseline, version2 effective binding/history, app-bound
+required-provenance reference and capability marker. Source body/history and raw
+receipts remain unchanged. Public operator preview exposes only mapping identities
+and a capture-material hash; full baseline material stays in private intent/state.
+Compact revision preserves the actionable mapping without printing raw baselines.
+
+Each current version2 binding revalidates definition/history/application, actual
+revision report hashes, immutable origin, source body/projection, capture/event,
+chain and target-baseline equality. The provenance identity participates in input
+salting. A small versioned `documentation_provenance` runtime reference in the
+new target body binds its origin and provenance hash to the original application;
+it is excluded from immutable definition hashing but checked on every relevant
+binding resolution. Missing live metadata cannot erase this obligation or be
+washed into new legacy authority by a later reviewed revision. A new target's existing `inputs`
+slot retains the salted expected-input witness: even losing both live binding and
+required-provenance pointers cannot silently make it an executable legacy task.
+Normal later version1 rebindings preserve inherited provenance and workspace
+capability2. Chains permit at most eight inherited generations and refuse cycles
+or deeper continuation. Repeat apply validates retained evidence rather than
+recreating or silently repairing it.
+
+A carried-forward real doc change can satisfy the new task without a dummy edit;
+unchanged docs still fail. Checks, source-to-actual documentation reconciliation,
+applicable independent reviews and acceptance decisions must all be newly obtained
+for the replacement. No source PASS, documentation receipt or review transfers.
+Corrupt/missing provenance blocks execution/current proof but does not prevent the
+ordinary token-authenticated release of a claim; release grants no new acceptance.
+
+Supporting runtimes refuse missing/unsupported/corrupt capability state. Older
+runtimes cannot retroactively be made to honor a future marker: using them with a
+version2 workspace is unsupported and prohibited, not technically guaranteed
+impossible. Metadata/event/report hashes are local audit integrity, not
+cryptographic authentication against a malicious local owner rewriting all state.
+This feature changes neither specialist freshness nor completed-prerequisite
+validity, dependency ownership, required independent actors or publication scope.

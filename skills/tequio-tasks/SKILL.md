@@ -90,3 +90,43 @@ Completed evidence can become stale after a legitimate read-context change even 
 ## Explicit acceptance evidence
 
 New templates declare acceptance_evidence for each ordered clause; use the installed task contract for permitted forms and structured review bindings. Choose forms from what the promise requires, not what the available checker happens to emit. Separate independently required observations into decidable clauses without turning each assertion into a task. Challenge omitted enhanced coverage in new proposals; legacy absence is explicitly unassessed. Assign a cross-component promise to an existing integration task and one owner. Its criteria need its own entry-to-result evidence, while bounded components retain their legitimate exclusions. Confirm the executing controller supports the feature; older binaries can ignore unfamiliar fields.
+
+### Optional version2 documentation inheritance
+
+Default version1 revision remains unchanged. An optional version2 proposal has
+exactly the same six fields plus nonempty `documentation_inheritance`, mapping a
+new replacement ID to its selected predecessor ID (for example `{"Task-B":"Task-A"}`).
+Each mapped source has exactly one replacement. Supply identities only, never
+baseline digests, commits or old receipts. New version2 task definitions may not
+contain runtime fields such as inputs, documentation baselines, specialist
+bindings or old evidence. Use the generic `revision-proposal-v2.json` template only
+with an actual matching eligible source; the template alone cannot authorize work.
+
+The source is unfinished, released/unowned, with no live/unknown operation. Its
+update-mode nonempty documentation policy and ordered sources must match, and all
+immutable fields except ID/dependencies must be identical. Acceptance/check/write
+or policy changes cannot inherit. A genuine new first claim computes and binds a
+complete baseline to immutable definition plus capture metadata/event in the same
+claim transaction. Null means observed absence, not an existing directory or
+nonregular file. Supplied and legacy-unproven baselines preserve ordinary reclaim
+behavior but cannot be authenticated after the fact; do not force eligibility by
+editing stored bodies/events or recapturing already-written docs.
+
+Prepare and obtain actual distinct correctness/redteam revision reviews of exact
+source/capture/current-doc/graph material, then apply the returned digest normally.
+Only the new baseline and version2 provenance binding are carried forward. Old
+checks/docs/reviews remain historical; the replacement needs fresh verification,
+reconciliation, current applicable independent reviews and acceptance evidence.
+A genuine existing doc change needs no dummy edit, while unchanged docs still
+fail. A chain is limited to eight inherited generations; missing/tampered
+capture/event/source/application/history/report references refuse current reliance.
+An app-bound runtime reference in the target body prevents missing live pointers
+from being washed into legacy authority by later graph changes. Later version1
+rebindings retain the obligation and capability marker. Never
+repair missing live pointers manually or treat a stale proof as executable legacy
+work. Supported owner release remains available without granting acceptance.
+
+Supporting controllers enforce version2 state. Old-runtime use with such a
+workspace is unsupported/prohibited; a marker cannot retroactively constrain old
+code. Local hashes do not authenticate a malicious owner or actual reviewer
+independence. No specialist freshness or completed-prerequisite exception follows.
