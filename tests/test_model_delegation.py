@@ -176,14 +176,22 @@ class ModelDelegation(unittest.TestCase):
         for action in ('on','off'):
             with self.assertRaises(Error):self.route(action)
             self.assertEqual(path.read_bytes(),raw)
-        # A parseable deep unrelated field must not expand quadratically by indentation.
-        raw=(json.dumps(self.base())[:-1]+',"unknown_deep":'+'['*1500+'0'+']'*1500+'}').encode()
-        path.write_bytes(raw)
-        self.assertTrue(self.route('on')['enabled'])
-        self.assertLessEqual(path.stat().st_size,1048576)
-        value=json.loads(path.read_bytes())['unknown_deep'];depth=0
-        while isinstance(value,list):depth+=1;value=value[0]
-        self.assertEqual(depth,1500);self.assertEqual(value,0)
+        # Decoder recursion behavior differs across CPython versions. Make this
+        # fixture explicitly parseable without changing runtime policy handling.
+        original_limit = sys.getrecursionlimit()
+        try:
+            sys.setrecursionlimit(10000)
+            # A parseable deep unrelated field must not expand quadratically by indentation.
+            raw=(json.dumps(self.base())[:-1]+',"unknown_deep":'+'['*1500+'0'+']'*1500+'}').encode()
+            path.write_bytes(raw)
+            self.assertTrue(self.route('on')['enabled'])
+            self.assertLessEqual(path.stat().st_size,1048576)
+            value=json.loads(path.read_bytes())['unknown_deep'];depth=0
+            while isinstance(value,list):depth+=1;value=value[0]
+            self.assertEqual(depth,1500);self.assertEqual(value,0)
+        finally:
+            sys.setrecursionlimit(original_limit)
+        self.assertEqual(sys.getrecursionlimit(), original_limit)
 
     def test_concurrent_toggles_share_project_coordination(self):
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:

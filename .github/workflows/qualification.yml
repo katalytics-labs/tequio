@@ -1,0 +1,50 @@
+name: POSIX qualification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ['3.11', '3.12', '3.14']
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        id: source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Identify tested environment
+        run: |
+          git rev-parse HEAD
+          python -c 'import platform, sys; print(sys.version); print(platform.platform()); print(platform.machine())'
+      - name: Run test suite
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: python -m unittest discover -s tests -v
+      - name: Run quickstart example
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: python examples/quickstart/run_demo.py
+      - name: Run existing-project example
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: python examples/existing-project/run_demo.py
+      - name: Run integrated-build example
+        if: ${{ !cancelled() && steps.source.outcome == 'success' && steps.python.outcome == 'success' }}
+        run: python examples/integrated-build/run_demo.py

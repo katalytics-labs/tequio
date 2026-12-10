@@ -1,8 +1,39 @@
 # Compatibility
 
+## Source CI qualification — 2026-12-10
+
+A pre-version-bump development source snapshot passed the six-cell POSIX qualification workflow. Every cell executed the full
+448-test suite and all three demos (quickstart, existing-project and
+integrated-build). This qualifies the observed source and environments; it does
+not retroactively qualify the published 0.20.0 tag or every Linux system.
+
+| Hosted environment | Architecture | CPython | Runner image version | Result |
+| --- | --- | --- | --- | --- |
+| Ubuntu 26.04.1, Linux 7.0.0-1020-azure, glibc 2.43 | x86_64 | 3.11.18 | ubuntu-26.04 / 20261129.15.1 | Suite + three demos pass |
+| Ubuntu 26.04.1, Linux 7.0.0-1020-azure, glibc 2.43 | x86_64 | 3.12.16 | ubuntu-26.04 / 20261129.15.1 | Suite + three demos pass |
+| Ubuntu 26.04.1, Linux 7.0.0-1020-azure, glibc 2.43 | x86_64 | 3.14.10 | ubuntu-26.04 / 20261129.15.1 | Suite + three demos pass |
+| macOS 26.7.3 | arm64 | 3.11.9 | macos-26-arm64 / 20261207.0551.1 | Suite + three demos pass |
+| macOS 26.7.2 | arm64 | 3.12.10 | macos-26-arm64 / 20261130.0538.1 | Suite + three demos pass |
+| macOS 26.7.3 | arm64 | 3.14.10 | macos-26-arm64 / 20261207.0551.1 | Suite + three demos pass |
+
+The initial probe found a test assumption on both Python 3.11 cells: a 1,500-level
+JSON fixture was not parseable at that interpreter's default recursion limit.
+The correction controls and restores the test process limit only for the explicitly
+parseable fixture. Default-limit invalid-input refusal assertions and production
+policy parsing, locks, process-group handling and recovery guards are unchanged.
+The corrected matrix passed without skipping those controls. Logs include some
+ResourceWarnings from existing tests; passing does not mean warning-free.
+
+Evidence includes actual interruption, capture/timeout, locking, SQLite/path,
+Git and installer tests. It does not establish arbitrary container orphan-reaping,
+network filesystem, distributed coordination, detached-process or agent-harness
+compatibility. Native Windows remains unsupported; WSL 2 remains experimental.
+The floating `-latest` labels alone are not qualification. Run/job logs, exact source provenance and step results are retained separately; see the
+[CI workflow and evidence procedure](ci-qualification.md).
+
 ## Historical multi-version qualification
 
-Version 0.10.0 is exercised on macOS with CPython 3.12.13, 3.13.13 and 3.14.5. Runtime dependencies are Python standard-library modules. Source requires Python 3.11+ and POSIX flock/process-group behavior; Linux and Python 3.11 remain unqualified; testing three local interpreters does not qualify the full platform range. Native Windows is unsupported.
+Version 0.10.0 is exercised on macOS with CPython 3.12.13, 3.13.13 and 3.14.5. Runtime dependencies are Python standard-library modules. Source requires Python 3.11+ and POSIX flock/process-group behavior; that historical run did not exercise Linux or Python 3.11; testing three local interpreters did not qualify the full platform range. Native Windows is unsupported.
 
 ## Experimental Windows onboarding
 

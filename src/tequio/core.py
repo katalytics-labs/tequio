@@ -168,7 +168,14 @@ class Workspace:
     def current(self, con):
         for phase in ['analysis', 'plan']:
             row = con.execute('SELECT value FROM meta WHERE key=?', (phase,)).fetchone()
-            require(row and row[0] == self.phase_hash(phase), phase + ' missing or stale; analyze/replan before implementation')
+            if not row or row[0] != self.phase_hash(phase):
+                state = 'missing' if not row else 'stale'
+                roots = 'briefs/, analysis/, specs/' + (', plans/' if phase == 'plan' else '')
+                raise Error(phase + ' missing or stale; analyze/replan before implementation; '
+                            + phase + ' receipt is ' + state + '. Reconcile ' + roots
+                            + ' and substantive ' + ('analysis/specifications, then the plan' if phase == 'analysis' else 'plan')
+                            + ' before recording refreshed phase receipts and reviewing the task batch. '
+                            + 'scoped-v1 does not bypass new-batch phase gates; consult Tequio source docs/freshness.md or the installed tequio-tasks skill.')
 
     def documentation_policy(self, task):
         policy = task.get('documentation')

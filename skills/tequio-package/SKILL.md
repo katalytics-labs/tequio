@@ -18,3 +18,13 @@ Exclude private agent instructions, prompts/sessions, workspace state, environme
 ## Security workflow
 
 Represent the integrated candidate review as `kind: release`, with declared project-side candidate paths and security assessment. Read [security workflow](../tequio-tasks/references/security-workflow.md) and use release-task.json and release-security-report.json. Review and verify the project-side candidate before any external copy; compare that copy exactly and retain private provenance. The runtime does not bind external destination contents.
+
+## Efficient Git checks
+
+Before changing a slow project check, establish whether the implementation belongs
+to the project or this framework. Follow [efficient Git checks](references/efficient-git-checks.md):
+reuse bounded invocation-local byte facts through batch reads, preserve each
+commit/path/policy decision and metadata scan, report safe periodic stderr counters,
+and fail incomplete work. Actual destination/visibility checks and reviewed public
+allowlists stay separate. Do not install a generic hook, replace custom policy,
+reuse a private exception for export or add persistent caching without measured need.

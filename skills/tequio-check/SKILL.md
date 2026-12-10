@@ -39,3 +39,13 @@ Use deterministic scripts for computations and declared checks; an extra model i
 ## Explicit acceptance evidence
 
 Inspect whether required assertions actually executed and can distinguish absent behavior: selection, activation, failure propagation and the real consumer matter. Command-level executed/skipped counts do not count internal assertions. Use a bounded adverse control only when it resolves material uncertainty. Match observations to each enhanced clause's reviewed permitted forms; a substitute at a weaker boundary stays missing proof. Compare relevant rendered states when presentation is promised. Frozen ownership does not authorize recording a functional failure as polish; retain the counterexample and use Redirect before accepting a changed promise. See the installed task contract and shared reviewer method.
+
+## Avoid duplicate content work
+
+When authoring or correcting a Git-based check, first locate its actual owner.
+Use [the efficient-check guidance](../tequio-package/references/efficient-git-checks.md)
+for bounded batch reads, invocation-local content reuse and safe progress. Keep
+path/mode/inventory/rule/exception decisions context-bound for every relevant
+commit; do not substitute tip-only inspection or cached PASS for current proof.
+Use one focused independent review of the stable bounded correction and narrow
+rechecks for actual findings, preserving every applicable mandatory gate.

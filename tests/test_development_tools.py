@@ -158,6 +158,23 @@ class DevelopmentTools(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn('error', data)
 
+    def test_inventory_allows_only_the_reviewed_workflow_path(self):
+        workflow=self.project/'.github/workflows/qualification.yml'
+        workflow.parent.mkdir(parents=True)
+        workflow.write_text('name: Synthetic qualification\non: workflow_dispatch\njobs: {}\n')
+        self.git(self.project,'add','.github/workflows/qualification.yml')
+        self.git(self.project,'commit','-q','-m','Synthetic reviewed workflow')
+        commit=self.git(self.project,'rev-parse','HEAD')
+        result,data=self.run_tool('public_inventory.py',None,'--commit',commit)
+        self.assertEqual(result.returncode,0,data)
+        self.assertIn('.github/workflows/qualification.yml',data['files'])
+        other=workflow.with_name('unreviewed.yml');other.write_text('name: Synthetic unreviewed workflow\n')
+        self.git(self.project,'add','.github/workflows/unreviewed.yml')
+        self.git(self.project,'commit','-q','-m','Synthetic unreviewed workflow')
+        result,data=self.run_tool('public_inventory.py',None,'--commit',self.git(self.project,'rev-parse','HEAD'))
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('error',data)
+
 
 if __name__ == '__main__':
     unittest.main()

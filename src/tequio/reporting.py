@@ -298,3 +298,17 @@ def bounded_summary_counts(receipt):
     passed=sum(r['exit_code']==0 and r['capture']['complete'] for r in results)
     return {'attempted':len(results),'executed':receipt['capture']['executed'],'passed':passed,
             'failed':len(results)-passed,'skipped':len(receipt['capture']['skipped'])}
+
+
+def active_status(report):
+    """Project a full observation without changing its global diagnostics."""
+    tasks = report['tasks']
+    counts = dict.fromkeys(('draft', 'ready', 'running', 'review', 'blocked', 'done', 'superseded'), 0)
+    for task in tasks:
+        state = task['status']
+        counts[state] = counts.get(state, 0) + 1
+    active = [task for task in tasks if task['status'] not in ('done', 'superseded')]
+    return {**report, 'tasks': active, 'task_counts': counts,
+            'selection': {'mode': 'active', 'total_tasks': len(tasks),
+                          'returned_tasks': len(active),
+                          'omitted_tasks': len(tasks) - len(active)}}

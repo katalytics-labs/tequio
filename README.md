@@ -4,7 +4,7 @@
 
 Tequio (TEH-kyoh) helps you build software with your coding agent, keeping the brief, plan, tasks, checks and reviews connected as work moves across sessions. Your agent does the engineering. Tequio supplies reusable instructions and a local CLI that records the work and guards task transitions.
 
-Version 0.20.0. **Early release · MIT** · [Release notes](docs/releases/0.20.0.md)
+Version 0.21.1. **Early release · MIT** · [Release notes](docs/releases/0.21.1.md)
 
 A Katalytics Labs project, created and maintained by Victor Flores Terrazas.
 
@@ -33,7 +33,7 @@ You need **Python 3.11+**, a project folder you want to work in, and a coding ag
 | Environment | Current status |
 | --- | --- |
 | macOS | Tested; current release checks use Python 3.14.5 |
-| Linux | Not yet qualified |
+| Linux | See [qualification evidence and limits](docs/compatibility.md); workflow availability alone does not qualify compatibility |
 | Native Windows, including Git Bash with Windows Python | Unsupported: the CLI needs POSIX file locking and process controls |
 | Windows with WSL 2 | **Experimental setup route**, not yet tested with Tequio on Windows |
 
@@ -117,6 +117,16 @@ If the skill is not discovered, read
 The everyday flow is **Explore → Design → Tasks → Build**, with optional Briefing first. Say “use Tequio Design,” “use Tequio Tasks,” or “use Tequio Build” when ready for that step. Tasks are reviewed before import; Build includes checks, documentation and independent implementation review. If the host cannot provide a genuine separate reviewer, work stays review-pending.
 
 Ask **“Use Tequio Status: what works, what remains, and what should I do next?”** whenever you lose your place. If needed, point the agent to `.tequio/skills/tequio-status/SKILL.md`. Larger projects get a compact milestone docket with honest remaining acceptance. “Brief status” and “next action only” stay short. Some harnesses expose skills with `$`, others with `/`; names and file-reading prompts are useful when discovery differs.
+
+### Find the right skill
+
+Start with the **Core daily flow (5)**: `tequio-explore` → `tequio-design` → `tequio-tasks` → `tequio-build`, with `tequio-status` for orientation.
+
+Use **Session & Recovery (4)** when needed: `tequio-briefing` to shape intent, `tequio-handoff` and `tequio-pickup` between sessions, and `tequio-redirect` when the plan changes.
+
+The **Advanced / Governance (8)** entry points are `tequio-check`, `tequio-inspect`, `tequio-challenge`, `tequio-learn`, `tequio-explain`, `tequio-package`, `tequio-routing` and `tequio-specialists`. These provide direct access to supporting workflows. Required checks and independent reviews still run within Tasks and Build; this grouping does not make their gates optional.
+
+All skill names and discovery paths stay the same. See the [skill reference](docs/skill-reference.md) for when to use each one.
 
 Want a small practice project first? Follow the [archive-filter walkthrough](docs/getting-started.md#try-one-small-change). It uses ordinary Python files, needs no application service accounts, and keeps the exercise separate from your product.
 

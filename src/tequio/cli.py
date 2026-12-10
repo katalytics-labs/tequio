@@ -73,6 +73,10 @@ def parser():
     x = s.add_parser('checkpoint'); x.add_argument('--summary', required=True); x.add_argument('--next', required=True)
     for cmd in ['status', 'resume', 'doctor', 'hook']:
         q=s.add_parser(cmd)
+        if cmd=='status':
+            selection=q.add_mutually_exclusive_group()
+            selection.add_argument('--active',action='store_true',help='Omit done/superseded task details; retain exact counts and global observations')
+            selection.add_argument('--all',action='store_true',help='Explicit full task history (the default)')
         if cmd=='resume': q.add_argument('--summary',action='store_true',help='Compact private context; preserves unknowns and full default output')
         if cmd=='doctor':
             q.add_argument('--source',help='Explicit source comparison; never fetches or repairs')
@@ -146,6 +150,9 @@ def main(argv=None):
                 if args.command=='doctor':
                     from .installation_health import health
                     result['installation_health']=health(args.project,args.source)
+                if args.command=='status' and args.active:
+                    from .reporting import active_status
+                    result=active_status(result)
                 print(json.dumps(result,indent=2));return 0
             w = Workspace.create(args.project, args.workspace, args.brief) if args.command == 'workspace' else Workspace(args.project, args.workspace)
             if args.command == 'revise':
@@ -212,6 +219,9 @@ def main(argv=None):
         if args.command in ('status', 'doctor', 'hook', 'resume') and not (args.command=='resume' and args.summary):
             from .git_isolation import inspect_lanes
             result['git_isolation'] = inspect_lanes(args.project)
+        if args.command=='status' and args.active:
+            from .reporting import active_status
+            result=active_status(result)
         print(json.dumps(result, indent=2, ensure_ascii=False))
         return 1 if (args.command == 'verify' or (args.command == 'specialists' and args.specialist_command == 'exercise')) and not result['passed'] else 0
     except (Error, OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:

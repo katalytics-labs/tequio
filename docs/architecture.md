@@ -115,3 +115,16 @@ The optional Explain skill adds person-facing learning without a CLI phase, sche
 New authoring templates enable a versioned acceptance_evidence contract. It declares suitable proof forms for the immutable ordered clauses. The existing independent correctness report supplies clause dispositions, exact check/docs references and evidence; structured security findings retain the separate security remit. The CLI checks shape, bindings, integrity and unresolved decisions at its existing gates. See [acceptance evidence](acceptance-evidence.md). A successful command or literal output witness alone cannot establish semantic sufficiency; reviewers inspect the actual assertion and consumer. No new lifecycle, mandatory review round or authenticated host-context boundary is introduced.
 
 Absence preserves legacy behavior and is labelled unassessed, not silently upgraded. Older runtimes may ignore unfamiliar fields; use a supporting controller and treat downgrade as unsupported. Frozen qualification scopes constrain edits, not findings. Use reviewed recovery to correct failures while preserving history. Combined acceptance belongs to a bounded integration outcome with its own observations, without widening every component's contract.
+
+## Efficient source inventory and project-owned checks
+
+Tequio does not install a generic pre-push scanner or replace project-owned hooks.
+The development-only source inventory uses a bounded Git batch stream and
+invocation-local digest reuse; path/mode classification still runs per entry and
+stdout JSON is unchanged. Optional safe stderr progress adds no receipt or runtime
+state. Packaging/checking skills and the release checklist link the
+[efficient-check guidance](../skills/tequio-package/references/efficient-git-checks.md),
+with a source-only synthetic history/context regression and measured comparison.
+Byte facts do not authorize a path, private exception, destination or public export.
+Resource exhaustion refuses incomplete work; existing project guards require their
+own separately authorized adoption and baseline comparison.

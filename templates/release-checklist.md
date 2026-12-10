@@ -11,3 +11,9 @@
 - Import a `kind: release`, `risk: security` task with explicit assessment and concrete project-side candidate paths covered by resources.
 - Review actual candidate inventory, dependency manifests/locks, configuration/defaults and privacy/secret/export boundaries with current independent security coverage; explain not-applicable areas and gaps.
 - Use release-security-report.json and existing review receipts. See ../skills/tequio-tasks/references/security-workflow.md for precise schema and external-copy limitations.
+
+- For Git-based validation, establish implementation ownership and separate bounded
+  content-hash reuse from commit/path/policy decisions. Batch object reads and show
+  safe periodic stderr progress; limits, truncation or unknown cleanup mean
+  incomplete/refused. Recheck actual destinations and visibility. Private exceptions
+  never authorize public exports. See ../skills/tequio-package/references/efficient-git-checks.md.
